@@ -5,7 +5,6 @@ from .typedefs import (
     ISceneCollectionSchema,
     ISceneCollectionCreateOptions,
 )
-from .factories import source_factory, sceneitem_factory
 
 
 def iscenecollectionmanifestentry_factory(json_dict):
@@ -21,7 +20,7 @@ def iscenecollectionschema_factory(connection, json_dict):
         scenes=json_dict["scenes"],
         # The field is called sources, but doesn't actually contain sources.
         # Appears to be a novel type that references sources. Returning the raw dict.
-        sources=[json_dict["sources"]],
+        sources=json_dict["sources"],
     )
 
 
