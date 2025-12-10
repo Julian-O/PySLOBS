@@ -93,7 +93,7 @@ class SlobsClass(SlobsBase):
             source_id - a unique string, and a
             resource_id - which appears to be of the pp class_name["source_id"].
 
-        Some SLobsClass also have an (unrelated?) field called "id".
+        Some SlobsClass also have an (unrelated?) field called "id".
 
         Each service just has a resource_id which is just the class name.
 
