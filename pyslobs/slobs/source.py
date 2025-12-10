@@ -1,5 +1,5 @@
 from __future__ import annotations  # Postponed eval of annotations. Fixed in 3.10
-from typing import Optional, Any, Dict
+from typing import Any, Dict
 
 from .typedefs import TObsFormData, TSourceType, ISourceModel
 from ..apibase import SlobsClass
@@ -17,8 +17,8 @@ class Source(SlobsClass):
         source_id: str,
         async_: bool,
         audio: bool,
-        channel: Optional[int],
-        configurable: Optional[bool],
+        channel: int | None,
+        configurable: bool | None,
         do_not_duplicate: bool,
         height: float,
         id_: str,

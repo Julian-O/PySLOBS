@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Optional, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
 from .factories import (
     scenenode_factory,
@@ -368,7 +368,7 @@ class SceneItem(SceneNode):
         self._check_empty(response)
 
     async def set_scale(
-        self, new_scale_model: IVec2, origin: Optional[IVec2] = None
+        self, new_scale_model: IVec2, origin: IVec2 | None = None
     ) -> None:
         scm_params = {
             "x": new_scale_model.x,

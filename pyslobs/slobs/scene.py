@@ -1,4 +1,4 @@
-from typing import Optional, Any, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 from ..apibase import SlobsClass
 
 if TYPE_CHECKING:
@@ -57,14 +57,14 @@ class Scene(SlobsClass):
     def id(self):
         return self._id
 
-    async def add_file(self, path, folder_id: Optional[str] = None) -> SceneNode:
+    async def add_file(self, path, folder_id: str | None = None) -> SceneNode:
         response = await self._connection.command(
             "addFile", self._prepared_params([str(path), folder_id])
         )
         raise scenenode_factory(self._connection, response)
 
     async def add_source(
-        self, source_id: str, options: Optional[ISceneNodeAddOptions] = None
+        self, source_id: str, options: ISceneNodeAddOptions | None = None
     ) -> SceneItem:
         options_dict = {}
         if options:
@@ -95,7 +95,7 @@ class Scene(SlobsClass):
         self._check_empty(response)
 
     async def create_and_add_source(
-        self, name: str, type_: TSourceType, settings: Optional[dict[Any, Any]] = None
+        self, name: str, type_: TSourceType, settings: dict[Any, Any] | None = None
     ):  # -> SceneItem:
         response = await self._connection.command(
             "createAndAddSource", self._prepared_params([name, type_, settings])
@@ -120,7 +120,7 @@ class Scene(SlobsClass):
             sceneitemfolder_factory(self._connection, subitem) for subitem in response
         ]
 
-    async def get_item(self, scene_folder_id: str):  # -> Optional[SceneItem]:
+    async def get_item(self, scene_folder_id: str) -> SceneItem | None:
         response = await self._connection.command(
             "getItem", self._prepared_params([scene_folder_id])
         )
@@ -158,7 +158,7 @@ class Scene(SlobsClass):
         )
         return scenenode_factory(self._connection, response)
 
-    async def get_node_by_name(self, name: str) -> Optional[Source]:
+    async def get_node_by_name(self, name: str) -> SceneNode | None:
         response = await self._connection.command(
             "getNodeByName", self._prepared_params([name])
         )
@@ -180,7 +180,7 @@ class Scene(SlobsClass):
         )
         return [scenenode_factory(self._connection, node) for node in response]
 
-    async def get_selection(self, ids: Optional[list[str]] = None):
+    async def get_selection(self, ids: list[str] | None = None):
         response = await self._connection.command(
             "getSelection", self._prepared_params(ids)
         )

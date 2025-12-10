@@ -1,4 +1,4 @@
-from typing import Optional, Dict, List
+from typing import Dict, List
 
 from ..apibase import SlobsService, Event
 from .source import Source
@@ -30,8 +30,8 @@ class SourcesService(SlobsService):
         self,
         name: str,
         type_: TSourceType,
-        settings: Optional[Dict] = None,
-        options: Optional[ISourceAddOptions] = None,
+        settings: Dict | None = None,
+        options: ISourceAddOptions | None = None,
     ) -> Source:
         options_dict = (
             {}

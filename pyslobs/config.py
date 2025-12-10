@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional
 import configparser
 from dataclasses import dataclass
 
@@ -16,7 +15,7 @@ class ConnectionConfig:
     port: int = DEFAULT_PORT
 
 
-def config_from_ini() -> Optional[ConnectionConfig]:
+def config_from_ini() -> ConnectionConfig | None:
     """Read ConnectionConfig from ini files.
     Looks in:
         - <current dir>/pyslobs.ini

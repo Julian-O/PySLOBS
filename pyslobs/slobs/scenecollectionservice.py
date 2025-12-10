@@ -1,4 +1,3 @@
-from typing import Optional
 from ..apibase import SlobsService, Event
 from .typedefs import (
     ISceneCollectionsManifestEntry,
@@ -62,7 +61,7 @@ class SceneCollectionsService(SlobsService):
         )
         return iscenecollectionmanifestentry_factory(response)
 
-    async def delete(self, id: Optional[str] = None) -> None:
+    async def delete(self, id: str | None = None) -> None:
         response = await self._connection.command("delete", self._prepared_params([id]))
         self._check_empty(response)
 

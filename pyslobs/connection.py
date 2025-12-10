@@ -3,7 +3,7 @@ from collections import defaultdict
 import json
 import logging
 import time
-from typing import Any, Optional
+from typing import Any
 
 from websocket import (
     create_connection,
@@ -171,7 +171,7 @@ class SlobsConnection:
     # (e.g. hundreds of scenes) where StreamLabs does take longer, and this
     # needs to be increased.
 
-    def __init__(self, connection_config: Optional[ConnectionConfig] = None):
+    def __init__(self, connection_config: ConnectionConfig | None = None):
 
         connection_config = connection_config or config_from_ini()
         if not connection_config:

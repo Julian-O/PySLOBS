@@ -1,5 +1,4 @@
 from __future__ import annotations  # Postponed eval of annotations. Fixed in 3.10
-from typing import Optional
 
 from .typedefs import IRectangle, ISelectionModel, IVec2, _translate_dict
 from .scenenode import SceneNode
@@ -37,8 +36,8 @@ class SelectionBase:
     async def copy_to(
         self,
         scene_id: str,
-        folder_id: Optional[str] = None,
-        duplicate_sources: Optional[bool] = None,
+        folder_id: str | None = None,
+        duplicate_sources: bool | None = None,
     ) -> None:
         response = await self._connection.command(
             "copyTo", self._prepared_params([scene_id, folder_id, duplicate_sources])
@@ -172,7 +171,7 @@ class SelectionBase:
         )
         return response
 
-    async def move_to(self, scene_id: str, folder_id: Optional[str] = None) -> None:
+    async def move_to(self, scene_id: str, folder_id: str | None = None) -> None:
         response = await self._connection.command(
             "moveTo", self._prepared_params([scene_id, folder_id])
         )
@@ -210,7 +209,7 @@ class SelectionBase:
         )
         self._check_empty(response)
 
-    async def scale(self, scale: IVec2, origin: Optional[IVec2] = None) -> None:
+    async def scale(self, scale: IVec2, origin: IVec2 | None = None) -> None:
         response = await self._connection.command(
             "scale", self._prepared_params([scale, origin] if origin else [scale])
         )

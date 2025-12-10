@@ -1,12 +1,10 @@
-from typing import Optional
-
 from ..apibase import SlobsService
 from .audiosource import AudioSource
 from .factories import audiosource_factory
 
 
 class AudioService(SlobsService):
-    async def get_source(self, source_id) -> Optional[AudioSource]:
+    async def get_source(self, source_id) -> AudioSource | None:
         response = await self._connection.command(
             "getSource", self._prepared_params([source_id])
         )
