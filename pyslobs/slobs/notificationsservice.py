@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Dict
 
-from ..apibase import SlobsService
+from ..apibase import SlobsService, Event
 from .typedefs import (
     INotificationModel,
     NotificationType,
@@ -15,6 +15,7 @@ from .typedefs import (
 
 
 class NotificationsService(SlobsService):
+
     @staticmethod
     def _inotification_model_factory(json_dict):
         return INotificationModel(
@@ -30,6 +31,17 @@ class NotificationsService(SlobsService):
             subtype=NotificationSubType(json_dict["subType"]),
             type=NotificationType(json_dict["type"]),
             unread=json_dict["unread"],
+        )
+
+    def __init__(self, connection):
+        super().__init__(connection)
+
+        # Support undocumented events.
+        self.notification_pushed = Event(
+            connection, "notificationPushed", self.__class__.__name__
+        )
+        self.notification_read = Event(
+            connection, "notificationRead", self.__class__.__name__
         )
 
     async def apply_action(self, notification_id):

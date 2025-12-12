@@ -1,3 +1,4 @@
+import asyncio
 import time
 
 from pyslobs import NotificationsService, NotificationType, NotificationSubType
@@ -64,6 +65,14 @@ async def show_single_notification(conn):
 async def push_notification_and_mark_read(conn):
     ns = NotificationsService(conn)
 
+    events = {}
+    async def callback(key, value):
+        events[key] = value
+
+    await ns.notification_read.subscribe(callback)
+    await ns.notification_pushed.subscribe(callback)
+
+
     message_text = f"Pushed notification from test code {time.asctime()}"
 
     print(
@@ -75,6 +84,9 @@ async def push_notification_and_mark_read(conn):
     notify_info = dict(message=message_text)
     sent_notification_details = await ns.push(notify_info)
     print("Response", sent_notification_details)
+
+    await asyncio.sleep(0.1) # Give time for notification
+    assert {"NotificationsService.notificationPushed"} == events.keys(), events.keys()
 
     notifications = await ns.get_all(sent_notification_details.type)
     assert notifications
@@ -136,11 +148,17 @@ async def push_notification_and_mark_read(conn):
     sent_notification_details = await ns.push(notify_info)
 
     # Mark one as read.
+    assert "NotificationsService.notificationRead" not in events
+
     notifications = await ns.get_unread(sent_notification_details.type)
     unread_count = len(notifications)
     await ns.mark_as_read(notifications[0].id)
     notifications = await ns.get_unread(sent_notification_details.type)
     assert len(notifications) == unread_count - 1, (len(notifications), unread_count)
+
+    await asyncio.sleep(0.1) # Give time for notification
+    assert "NotificationsService.notificationRead" in events
+
 
     # Mark all as read.
     await ns.mark_all_as_read()
