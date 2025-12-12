@@ -34,7 +34,7 @@ and more Pythonic interfaces are provided.
 
 This API requires Python 3.10 or later. It is tested on Python 3.13.
 
-Streamlabs Desktop versions from 1.2.0-1.19.6 have been tested.
+Streamlabs Desktop versions from 1.2.0-1.20.0 have been tested.
 
 ### Pythonic names and types
 
@@ -240,6 +240,9 @@ by the connection being closed. In these events, the value of key will be set to
 special values: `UNSUBSCRIBED` and `CLOSED` as appropriate.
 
 ##### Subscribable Events by Service
+* NotificationService
+  * notificationPushed
+  * notificationRead
 * SceneCollectionService
   * collection_added
   * collection_removed
@@ -273,9 +276,25 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
 
 ## Special cases:
 
-* `Sources` have an additional field `configurable` which isn't documented.
-* `Sources` have a method `refresh` which raises an Internal Server Error. This has been
-  reported to Streamlabs.
+* PySLOBS is mainly built to the published API documentation. That documentation
+  is out-of-date. 
+  * Some features that [can be seen in API source code](https://github.com/streamlabs/desktop/tree/master/app/services/api/external-api)
+  are NOT yet implemented in PySLOBS. (Contact me if you would like to see them
+  added.)
+     * For example, the following undocumented Services are not implemented:
+       * Customization Service
+       * Dual-Output Service
+       * Game Overlay Service
+       * Recent Events (Safe Mode) Service
+       * Video Settings Service
+  * Some features that can be seen in the source code (only) *have* been
+    implemented:
+    * NotificationService supports undocumented `notificationPushed` and
+      `notificationRead` events.
+    * Notifications subtype may have undocumented `NEWS` or `CPU` values.  
+    * `Sources` have an additional boolean field `configurable`.
+* `Sources` have a method `refresh`. It raises an Internal Server Error;
+this was reported to Streamlabs with no response.
 * `SceneCollectionsService` methods sometimes raise Internal Server Errors if called 
   too rapidly.
 * `TransitionsService` methods sometimes raise Internal Server Errors if called 
@@ -287,7 +306,9 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
        Error (Index not found in Scene). The cause of this remains unknown.
      * `sceneItemId`s - which appear to be identical to `id`s, or
      * `nodeId`s - which are often, unexpectedly, None
-* Notifications subtype may be `NEWS`, which is not mentioned in the documentation.
-* When a source is added, the `source_updated` callback may also be triggered an arbitrary number of times.
-* Commands may raise an asyncio.TimeoutError after 5 seconds if a websocket fails (e.g. a network error)
-  between the time the command was sent and a reply was received. 
+* When a source is added, the `source_updated` callback may also be triggered
+  an arbitrary number of times.
+* Commands may raise an asyncio.TimeoutError after 5 seconds if a websocket 
+  fails (e.g. a network error) between the time the command was sent and a
+  reply was received.
+
