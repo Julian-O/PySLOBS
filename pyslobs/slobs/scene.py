@@ -7,8 +7,8 @@ if TYPE_CHECKING:
         SceneItem
     )
 else:
-    SceneNode = None
-    SceneItem = None
+    SceneNode = int
+    SceneItem = int
 
 from .source import Source
 from .factories import (
