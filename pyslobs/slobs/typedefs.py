@@ -32,7 +32,10 @@ class NotificationSubType(Enum):
     DROPPED = "DROPPED"
     LAGGED = "LAGGED"
     SKIPPED = "SKIPPED"
-    NEWS = "NEWS"  # Undocumented, but found during testing.
+    # Next values are undocumented, but found in
+    # https://github.com/streamlabs/desktop/blob/master/app/services/api/external-api/notifications/notifications.ts
+    NEWS = "NEWS"
+    CPU = "CPU"
 
 
 INotificationModel = namedtuple(
