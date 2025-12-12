@@ -64,7 +64,7 @@ class SelectionBase:
         response = await self._connection.command("flipY", self._prepared_params([]))
         self._check_empty(response)
 
-    async def get_bounding_rect(self) -> IRectangle:
+    async def get_bounding_rect(self) -> IRectangle | None:
         response = await self._connection.command(
             "getBoundingRect", self._prepared_params([])
         )
