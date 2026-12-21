@@ -47,6 +47,8 @@ starting a feature.
   cases" section.
 - New public names must be exported from `pyslobs/__init__.py` and added to
   `__all__`.
+- The README is the user documentation. Every change checks whether it
+  affects the README and updates it in the same commit.
 - Every user-visible change (fix, feature, behaviour change) adds a line
   under "Unreleased" in `CHANGELOG.md`, in the same commit as the change.
 - When the version in `pyproject.toml` changes, also check the "tested on"

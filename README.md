@@ -220,7 +220,7 @@ parameter.)
 
 Then call the event's `subscribe()` method, passing the callback function. e.g.
 
-    subscription = ScenesService(conn).scene_switched.subscribe(on_event)
+    subscription = await ScenesService(conn).scene_switched.subscribe(on_event)
 
 Each time the event happens, the callback will be called. The `key` parameter
 will indicate which sort of event has triggered the callback (which is useful if you
@@ -233,17 +233,18 @@ The result of subscribe is a `Subscription` object that supports `unsubscribe()`
 (It can also be used as an asynchronous context manager to ensure unsubscriptions
 are not forgotten.)
 
-The subscribe method also accepts a `subscribe_preferences` parameter which is an 
+The subscribe method also accepts a `subscription_prefs` parameter which is an 
 instance of `SubscriptionPreferences`. It indicates whether the callback should
 *also* be called when the subscription is ended due to a call to unsubscribe or
-by the connection being closed. In these events, the value of key will be set to
-special values: `UNSUBSCRIBED` and `CLOSED` as appropriate.
+by the connection being closed. On unsubscribe, the `message` parameter will be
+the special value `UNSUBSCRIBED`. On close, both `key` and `message` will be the
+special value `CLOSED`.
 
 ##### Subscribable Events by Service
-* NotificationService
-  * notificationPushed
-  * notificationRead
-* SceneCollectionService
+* NotificationsService
+  * notification_pushed
+  * notification_read
+* SceneCollectionsService
   * collection_added
   * collection_removed
   * collection_switched
@@ -256,7 +257,7 @@ special values: `UNSUBSCRIBED` and `CLOSED` as appropriate.
   * scene_added
   * scene_removed
   * scene_switched
-* Sources Service
+* SourcesService
   * source_added
   * source_removed
   * source_updated
@@ -264,7 +265,7 @@ special values: `UNSUBSCRIBED` and `CLOSED` as appropriate.
   * recording_status_change
   * replay_buffer_status_change
   * streaming_status_change
-* Transitions Service
+* TransitionsService
   * studio_mode_changed
   
 ## Examples:
@@ -289,8 +290,9 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
        * Video Settings Service
   * Some features that can be seen in the source code (only) *have* been
     implemented:
-    * NotificationService supports undocumented `notificationPushed` and
-      `notificationRead` events.
+    * NotificationsService supports undocumented `notificationPushed` and
+      `notificationRead` events (`notification_pushed` and
+      `notification_read` in Python).
     * Notifications subtype may have undocumented `NEWS` or `CPU` values.  
     * `Sources` have an additional boolean field `configurable`.
 * `Sources` have a method `refresh`. It raises an Internal Server Error;
