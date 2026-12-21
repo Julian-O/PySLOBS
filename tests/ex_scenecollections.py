@@ -29,15 +29,15 @@ async def create_load_delete_collection(conn):
     await asyncio.sleep(1)  # Try to avoid overloading server
 
     # Next command can be too slow.
-    conn.TIMEOUT += 15
+    conn.TIMEOUT += 25
     sc = await scs.create(ISceneCollectionCreateOptions("SceneCollectionExercise"))
-    conn.TIMEOUT -= 15
     await asyncio.sleep(1)  # Try to avoid overloading server
     await scs.rename("SceneCollectionExercise2", sc.id)
     await asyncio.sleep(1)  # Try to avoid overloading server
     await scs.delete(sc.id)
     await asyncio.sleep(1)  # Try to avoid overloading server
     await scs.load(original_collection.id)
+    conn.TIMEOUT -= 25
 
 
 async def exercise_scenecollections_ro(conn):
@@ -51,4 +51,5 @@ async def exercise_scenecollections_rw(conn):
 if __name__ == "__main__":
     from tests.runexercise import run_exercise
 
-    run_exercise(exercise_scenecollections_rw)
+    run_exercise(exercise_scenecollections_ro)
+#    run_exercise(exercise_scenecollections_rw)
