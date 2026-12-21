@@ -11,5 +11,8 @@ commit as the change. At release time, "Unreleased" gets the version number.
 - Fixed: two `ProtocolError` messages ("Expected void response" and
   "should include `id` or `result`") showed as a tuple with an unfilled
   `%s`/`%r` instead of a formatted message.
+- Fixed: if a command's reply was a promise and the result never arrived,
+  a background task waited forever and kept its subscription. It now gives
+  up after `SlobsConnection.TIMEOUT` and always unsubscribes.
 - Packaging: moved from `setup.py` to `pyproject.toml`. The MIT license is
   now declared in the package metadata, so it shows on PyPI.

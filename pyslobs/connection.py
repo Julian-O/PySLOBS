@@ -333,8 +333,13 @@ class SlobsConnection:
                         )
 
                 await self.hub.subscribe(key, callback)
-                response = await response_as_event_queue.get()
-                await self.hub.unsubscribe(key, callback)
+                try:
+                    response = await asyncio.wait_for(
+                        response_as_event_queue.get(), timeout=self.TIMEOUT
+                    )
+                finally:
+                    if self.hub:
+                        await self.hub.unsubscribe(key, callback)
                 await queue.put(response)
             else:
                 await queue.put(result)
