@@ -34,11 +34,9 @@ def sceneitem_factory(connection, json_dict):
     # We see an inconsistency in the API here.
     # Sometimes the position is a list [x, y] and sometimes a dict(x=_, y=_)
     if isinstance(json_dict["transform"]["position"], list):
-        transform_position = (
-            IVec2(
-                x=json_dict["transform"]["position"][0],
-                y=json_dict["transform"]["position"][1],
-            ),
+        transform_position = IVec2(
+            x=json_dict["transform"]["position"][0],
+            y=json_dict["transform"]["position"][1],
         )
     else:
         transform_position = IVec2(**json_dict["transform"]["position"])
