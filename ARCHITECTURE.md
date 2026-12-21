@@ -49,8 +49,7 @@
    - `selectionbase.py` holds the behaviour shared by `Selection` and
      `SelectionService`.
 
-`pyslobs/__init__.py` is the public surface. `pyslobs/api.py` appears to be
-a leftover (see `BACKLOG.md`).
+`pyslobs/__init__.py` is the public surface.
 
 ## Shutdown
 `SlobsConnection.close()` closes the socket. `background_processing` then

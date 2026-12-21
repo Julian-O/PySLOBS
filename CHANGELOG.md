@@ -14,5 +14,6 @@ commit as the change. At release time, "Unreleased" gets the version number.
 - Fixed: if a command's reply was a promise and the result never arrived,
   a background task waited forever and kept its subscription. It now gives
   up after `SlobsConnection.TIMEOUT` and always unsubscribes.
+- Removed `pyslobs.api`, a leftover module that could not be imported.
 - Packaging: moved from `setup.py` to `pyproject.toml`. The MIT license is
   now declared in the package metadata, so it shows on PyPI.
