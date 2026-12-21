@@ -17,7 +17,7 @@ class ConnectionConfig:
 
 def config_from_ini() -> ConnectionConfig | None:
     """Read ConnectionConfig from ini files.
-    Looks in:
+    Looks in these places, in order, and uses only the first file found:
         - <current dir>/pyslobs.ini
         - <current dir>/.pyslobs
         - <home dir>/pyslobs.ini
@@ -31,11 +31,17 @@ def config_from_ini() -> ConnectionConfig | None:
         Path.home() / ".pyslobs",
     ]
     parser = configparser.ConfigParser()
-    files_read = parser.read(ini_file_paths)
+    # Use only the first file found, so a file in the current directory
+    # replaces (rather than merges with) one in the home directory.
+    files_read = []
+    for ini_file_path in ini_file_paths:
+        files_read = parser.read(ini_file_path)
+        if files_read:
+            break
     if not files_read:
         # No ini file
         return None
-    files_description = ", ".join(str(path) for path in files_read)
+    files_description = files_read[0]
     if "connection" not in parser.sections():
         raise ValueError(
             "Ini file contains no 'connection' section: %s" % files_description

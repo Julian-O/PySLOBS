@@ -148,6 +148,10 @@ Alternatively, if none is passed, the SlobsConnection constructor will look for 
 presence in INI files. The INI file should be stored in the current directory or the
 user's home directory. They should be called `.pyslobs` or `pyslobs.ini`.
 
+It looks for `pyslobs.ini` then `.pyslobs` in the current directory, then the same
+two in the home directory, and uses only the first file it finds. So a file in the
+current directory replaces one in the home directory; they are not combined.
+
 The content of the ini file should be:
 
     [connection]

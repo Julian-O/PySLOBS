@@ -19,6 +19,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
   a non-integer `port`) now raises `ValueError` naming the file, instead
   of `AssertionError`. Previously the checks were skipped under
   `python -O`.
+- Changed: only the first ini file found is used (current directory before
+  home directory). Previously every file found was read and merged, so the
+  home directory's file overrode the current directory's, key by key.
 - Docs: corrected the README's subscription section (missing `await`,
   parameter name, sentinel values, event and service names).
 - Packaging: moved from `setup.py` to `pyproject.toml`. The MIT license is
