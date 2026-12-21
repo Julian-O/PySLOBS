@@ -16,6 +16,7 @@ setuptools.setup(
     url="https://github.com/Julian-O/pyslobs",
     packages=setuptools.find_packages(),
     install_requires=["websocket-client"],
+    extras_require={"dev": ["black"]},
     classifiers=[
         "Programming Language :: Python :: 3",
         "Operating System :: OS Independent",
