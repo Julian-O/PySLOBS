@@ -1,8 +1,8 @@
 """
-    The Websocket library can raise a number of exceptions due to Network
-    failures.
+The Websocket library can raise a number of exceptions due to Network
+failures.
 
-    This test simulates those failures to ensure they are correctly handled.
+This test simulates those failures to ensure they are correctly handled.
 """
 
 import asyncio

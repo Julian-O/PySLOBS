@@ -1,22 +1,23 @@
 """
-    A Publish-Subscribe service.
+A Publish-Subscribe service.
 
-        - Messages are associated with a key. Only subscribers to that key will receive
-          the message.
-            - No support for wildcards.
-        - Optionally informs subscriber that the queue is being shutdown.
-        - Optionally informs subscriber that they have been unsubscribed.
-        - Maintain a (limited) buffer of undelivered messages in case a message
-          is received before subscriber can subscribe.
-        
-        Only one asyncio mechanism is supported. Each subscriber must provide a 
-        callback_coroutine co-routine.
-            - Will be executed in the context of the publisher's loop.
-            - Must return fast to prevent stalling the publisher.
-            - Callback takes two parameters: key and message.
-            - Unsubscribe notifications will have UNSUBSCRIBED as the message.
-            - Close notifications will have CLOSED as the key and message.
+    - Messages are associated with a key. Only subscribers to that key will receive
+      the message.
+        - No support for wildcards.
+    - Optionally informs subscriber that the queue is being shutdown.
+    - Optionally informs subscriber that they have been unsubscribed.
+    - Maintain a (limited) buffer of undelivered messages in case a message
+      is received before subscriber can subscribe.
+
+    Only one asyncio mechanism is supported. Each subscriber must provide a
+    callback_coroutine co-routine.
+        - Will be executed in the context of the publisher's loop.
+        - Must return fast to prevent stalling the publisher.
+        - Callback takes two parameters: key and message.
+        - Unsubscribe notifications will have UNSUBSCRIBED as the message.
+        - Close notifications will have CLOSED as the key and message.
 """
+
 from __future__ import annotations
 import asyncio
 from dataclasses import dataclass

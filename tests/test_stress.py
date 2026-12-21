@@ -1,7 +1,7 @@
 """
-    Issue #20 reports an intermittent warning message that appears when
-    the connection is closed.
-    This attempt attempts to reproduce it.
+Issue #20 reports an intermittent warning message that appears when
+the connection is closed.
+This attempt attempts to reproduce it.
 """
 
 import asyncio

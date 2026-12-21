@@ -1,8 +1,9 @@
 """
-    These exercises should (all going well) have no impact on the SLOBS configuration,
-    but they should cause dialog boxes to pop up. They should be cancelled to avoid
-    changing anything.
+These exercises should (all going well) have no impact on the SLOBS configuration,
+but they should cause dialog boxes to pop up. They should be cancelled to avoid
+changing anything.
 """
+
 import asyncio
 
 from pyslobs import NotificationsService, SourcesService

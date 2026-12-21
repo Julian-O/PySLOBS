@@ -1,25 +1,25 @@
 """
-    The SLOBS API has concepts of
-        * "Service"
-            - top level entities can be instantiated at any time. They
-              support methods and subscriptions.
-        * "Class"
-            - entities that are only instantiated by being returned from the
-              server. They support methods and have some data attached.
-        * "Interfaces"
-            - entities that contain data but support no methods.
-        * "Types"
-            - restrictions on parameter values, like enumerated types.
+The SLOBS API has concepts of
+    * "Service"
+        - top level entities can be instantiated at any time. They
+          support methods and subscriptions.
+    * "Class"
+        - entities that are only instantiated by being returned from the
+          server. They support methods and have some data attached.
+    * "Interfaces"
+        - entities that contain data but support no methods.
+    * "Types"
+        - restrictions on parameter values, like enumerated types.
 
-    The Python API represents these internally as:
-        * Service -> SlobsService
-            - defined in this file.
-        * Class -> SlobsClass
-            - defined in this file.
-        * Interface -> namedtuple
-            - defined with the associated SlobsClasses
-        * Types -> Enum types (and bool, str, int, float)
-            - defined with the associated SlobsClasses
+The Python API represents these internally as:
+    * Service -> SlobsService
+        - defined in this file.
+    * Class -> SlobsClass
+        - defined in this file.
+    * Interface -> namedtuple
+        - defined with the associated SlobsClasses
+    * Types -> Enum types (and bool, str, int, float)
+        - defined with the associated SlobsClasses
 """
 
 from .connection import ProtocolError

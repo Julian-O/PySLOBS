@@ -13,6 +13,7 @@ from .factories import (
 )
 from ..apibase import SlobsClass
 from .typedefs import ITransform, TSceneNodeType, ISceneNodeModel, IVec2
+
 if TYPE_CHECKING:
     from .selection import Selection
 
@@ -441,21 +442,27 @@ class SceneItem(SceneNode):
     @staticmethod
     def marshall_transform(transform):
         return {
-            "crop": None
-            if not transform.crop
-            else dict(
-                bottom=transform.crop.bottom,
-                top=transform.crop.top,
-                left=transform.crop.left,
-                right=transform.crop.right,
+            "crop": (
+                None
+                if not transform.crop
+                else dict(
+                    bottom=transform.crop.bottom,
+                    top=transform.crop.top,
+                    left=transform.crop.left,
+                    right=transform.crop.right,
+                )
             ),
-            "position": None
-            if not transform.position
-            else dict(x=transform.position.x, y=transform.position.y),
+            "position": (
+                None
+                if not transform.position
+                else dict(x=transform.position.x, y=transform.position.y)
+            ),
             "rotation": transform.rotation,
-            "scale": None
-            if not transform.scale
-            else dict(x=transform.scale.x, y=transform.scale.y),
+            "scale": (
+                None
+                if not transform.scale
+                else dict(x=transform.scale.x, y=transform.scale.y)
+            ),
         }
 
 

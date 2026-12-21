@@ -2,10 +2,7 @@ from typing import Any, TYPE_CHECKING
 from ..apibase import SlobsClass
 
 if TYPE_CHECKING:
-    from .scenenode import (
-        SceneNode,
-        SceneItem
-    )
+    from .scenenode import SceneNode, SceneItem
 else:
     SceneNode = int
     SceneItem = int
@@ -75,9 +72,9 @@ class Scene(SlobsClass):
                 if options.source_add_options.channel is not None:
                     source_add_options["channel"] = options.source_add_options.channel
                 if options.source_add_options.is_temporary is not None:
-                    source_add_options[
-                        "isTemporary"
-                    ] = options.source_add_options.is_temporary
+                    source_add_options["isTemporary"] = (
+                        options.source_add_options.is_temporary
+                    )
                 options_dict["sourceAddOptions"] = source_add_options
         response = await self._connection.command(
             "addSource", self._prepared_params([source_id, options_dict])

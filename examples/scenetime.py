@@ -1,9 +1,9 @@
 """
-    Monitor and display the total time spent in each scene.
+Monitor and display the total time spent in each scene.
 
-    Advanced feature left as exercise left for the reader:
-        Subscribe to StreamingService.streaming_status_change and only count time
-        spent actively streaming.
+Advanced feature left as exercise left for the reader:
+    Subscribe to StreamingService.streaming_status_change and only count time
+    spent actively streaming.
 
 """
 

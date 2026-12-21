@@ -1,13 +1,15 @@
 """
-    When a json dict is received in a reply, we create a Python instance
-    equivalent.
+When a json dict is received in a reply, we create a Python instance
+equivalent.
 
-    This code should not be used by the client, but it is shared between a
-    number of SlobsService and SlobsClasses so it has been grouped together.
+This code should not be used by the client, but it is shared between a
+number of SlobsService and SlobsClasses so it has been grouped together.
 """
+
 from .typedefs import TSceneNodeType, ITransform, IVec2, ICrop
 
 CLASSES = {}
+
 
 # DependencyInjection to avoid circular dependencies.
 def register(cls):

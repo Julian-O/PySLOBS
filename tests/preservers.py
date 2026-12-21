@@ -1,8 +1,9 @@
 """
-    Some exercises will make changes to the configuration. These are context
-    managers to help ensure that the configuration is returned to its original
-    state at the end of the exercise.
+Some exercises will make changes to the configuration. These are context
+managers to help ensure that the configuration is returned to its original
+state at the end of the exercise.
 """
+
 import asyncio
 from datetime import datetime
 

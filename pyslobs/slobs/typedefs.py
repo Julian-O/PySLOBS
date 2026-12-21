@@ -11,7 +11,7 @@ _FIELD_MAPS = {
     "stream_visible": "streamVisible",
     "subtype": "subType",
     "sub_type": "subType",
-    }
+}
 
 
 # Translate from Pythonic dictionary keys to Javascripty ones.

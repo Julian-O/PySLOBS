@@ -1,5 +1,5 @@
 """
-    Spin each element in the active scene, 360 degrees.
+Spin each element in the active scene, 360 degrees.
 """
 
 import asyncio
