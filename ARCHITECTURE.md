@@ -1,0 +1,72 @@
+# Architecture
+
+## Layers (bottom up)
+
+1. **`config.py`**: `ConnectionConfig` (token, domain, port).
+   `config_from_ini()` searches the cwd and home directory for
+   `pyslobs.ini` and `.pyslobs`. `config_from_ini_else_stdin()` prompts for
+   the token if no ini file is found.
+
+2. **`connection._SlobsWebSocket`**: synchronous (not asyncio). It wraps
+   `websocket-client`, authenticates using `TcpServerService.auth`, builds
+   JSON-RPC 2.0 messages and receives and decodes them. It handles network
+   errors by closing.
+
+3. **`connection.SlobsConnection`**: the asyncio layer. Blocking sends and
+   receives run in an executor thread.
+   - `background_processing()` (= `_receive_and_dispatch`) must be awaited
+     by the client. It pumps messages into the hub: replies are keyed by
+     message `id`, events by `result.resourceId`.
+   - `command()` sends, then waits up to `TIMEOUT` (5 s) for a reply. If the
+     reply is a `PROMISE`, it waits for the event that resolves it.
+   - `subscribe()` and `unsubscribe()` register callbacks against a
+     subscription's resource id. The server is told to unsubscribe only when
+     no local subscribers remain.
+   - Message ids come from a module-level counter.
+
+4. **`pubsubhub.PubSubHub`**: routes messages by key to async callbacks,
+   which run as tasks. It buffers up to 10 undelivered messages per key, so
+   a reply that arrives before its subscriber is registered isn't lost. It
+   can also notify callbacks on unsubscribe or close (the `UNSUBSCRIBED` and
+   `CLOSED` sentinels).
+
+5. **`apibase.py`**: base classes that map the upstream API concepts:
+   - Service → `SlobsService`. Its `resource_id` is the class name.
+   - Class → `SlobsClass`, with `resource_id` and `source_id`. Property
+     values are snapshots and can go stale.
+   - Interface → `namedtuple`. Type → `Enum`.
+   - `Event` wraps a subscribable service event. `subscribe()` returns an
+     `_EventSubscription`, which can be used as an async context manager.
+
+6. **`slobs/`**: one module per Service or Class. Methods call
+   `self._connection.command(<jsMethodName>, self._prepared_params([...]))`
+   and turn the JSON reply into Python objects.
+   - `factories.py` builds `SlobsClass` instances from JSON dicts. Classes
+     register themselves (`register(cls)`) so the factories avoid circular
+     imports. The factories also absorb upstream inconsistencies (missing
+     ids, position as a list or a dict).
+   - `typedefs.py` holds the namedtuples, enums and dict-translation helpers.
+   - `selectionbase.py` holds the behaviour shared by `Selection` and
+     `SelectionService`.
+
+`pyslobs/__init__.py` is the public surface. `pyslobs/api.py` appears to be
+a leftover (see `BACKLOG.md`).
+
+## Shutdown
+`SlobsConnection.close()` closes the socket. `background_processing` then
+notices and cleans up (closes the hub, notifying `CLOSED` subscribers).
+Calling a method after that raises `ProtocolError`.
+
+## Tests ("exercises")
+The upstream behaviour depends on the app version, the hardware and the
+configuration, so most testing is manual "exercising" against a live app.
+See `PROGRESS.md`.
+- `tests/ex_*.py`: each file has `_ro`, `_rw`, UI and destructive
+  functions. `ex_all.py` runs them all. `runexercise.py` is the harness.
+- `preservers.py`: async context managers that create temporary resources
+  or restore state afterwards (`TestScene`, `StudioModeDisabled`, …).
+- `formatters.py`: pretty-printers for the exercise output.
+- `test_stress.py` and `test_networkfailures.py`: unittest-style, but they
+  still need a live app.
+
+`examples/` holds small user-facing demo scripts. They aren't packaged.

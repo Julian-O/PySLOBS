@@ -1,0 +1,41 @@
+# PySLOBS
+
+An asyncio Python wrapper for the Streamlabs Desktop (formerly StreamLabs OBS)
+WebSocket API. It's published on PyPI as `PySLOBS`. The user-facing docs are
+`README.md`, and test coverage is tracked in `PROGRESS.md`.
+
+Read `ARCHITECTURE.md` before exploring the code. Check `BACKLOG.md` before
+starting a feature.
+
+## Credentials: never read
+- `pyslobs.ini` and `.pyslobs`, in the repo root or the home directory. They
+  hold the API token.
+- `tests/token.txt`
+
+## Dependencies
+- `websocket-client` (third party). None of the dependencies are my own
+  projects.
+
+## Running things
+- Python 3.10 or later. Uses `X | None` syntax, not `Optional`.
+- Everything in `tests/` and `examples/` connects to a live Streamlabs
+  Desktop. Ask before running any of it. The read-write exercises change the
+  configuration. The destructive ones **go live on stream**.
+- There are no offline unit tests yet.
+
+## Conventions
+- The public API uses PEP 8 names. camelCase from the JS API becomes
+  snake_case, and names that clash with Python reserved words or builtins get
+  a trailing `_` (`id_`, `type_`, `async_`).
+- Services and classes mirror the upstream API docs one-to-one. Python
+  service class names must match the JS resource names exactly, because they
+  are used as the `resource_id`.
+- Where behaviour differs from the published API docs, add a comment at that
+  spot. If users will notice it, also add a note to the README's "Special
+  cases" section.
+- New public names must be exported from `pyslobs/__init__.py` and added to
+  `__all__`.
+- Every user-visible change (fix, feature, behaviour change) adds a line
+  under "Unreleased" in `CHANGELOG.md`, in the same commit as the change.
+- When the version in `setup.py` changes, also check the "tested on"
+  versions in the README.
