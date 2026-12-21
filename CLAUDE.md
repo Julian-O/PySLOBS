@@ -16,6 +16,18 @@ starting a feature.
 - `websocket-client` (third party). None of the dependencies are my own
   projects.
 
+## Dev setup
+- Virtualenv: `D:\Stores\Caches\virtualenv\PySLOBS3_14` (Python 3.14).
+  Claude can call its tools directly, e.g. `...\Scripts\python.exe`,
+  `...\Scripts\black.exe`.
+- Set up from CMD, because PowerShell's execution policy blocks
+  `Activate.ps1`: activate with `Scripts\activate.bat`, then
+  `python -m pip install -e . --group dev` from the repo root.
+- Packaging is in `pyproject.toml` (no `setup.py`). The `dev` dependency
+  group adds `black` and `build`; it isn't published, so production
+  installs don't get it.
+- Releases are built with `python -m build` (a PyCharm shortcut).
+
 ## Running things
 - Python 3.10 or later. Uses `X | None` syntax, not `Optional`.
 - Everything in `tests/` and `examples/` connects to a live Streamlabs
@@ -37,5 +49,5 @@ starting a feature.
   `__all__`.
 - Every user-visible change (fix, feature, behaviour change) adds a line
   under "Unreleased" in `CHANGELOG.md`, in the same commit as the change.
-- When the version in `setup.py` changes, also check the "tested on"
+- When the version in `pyproject.toml` changes, also check the "tested on"
   versions in the README.
