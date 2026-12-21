@@ -31,19 +31,25 @@ def config_from_ini() -> ConnectionConfig | None:
         Path.home() / ".pyslobs",
     ]
     parser = configparser.ConfigParser()
-    if not parser.read(ini_file_paths):
+    files_read = parser.read(ini_file_paths)
+    if not files_read:
         # No ini file
         return None
-    assert (
-        "connection" in parser.sections()
-    ), "Ini file contains no 'connection' section"
-    assert "token" in parser["connection"], "Ini file contains no 'token' value"
+    files_description = ", ".join(str(path) for path in files_read)
+    if "connection" not in parser.sections():
+        raise ValueError(
+            "Ini file contains no 'connection' section: %s" % files_description
+        )
+    if "token" not in parser["connection"]:
+        raise ValueError("Ini file contains no 'token' value: %s" % files_description)
     token = parser["connection"]["token"]
     domain = parser["connection"].get("domain", DEFAULT_DOMAIN)
     try:
         port = int(parser["connection"].get("port", DEFAULT_PORT))
     except ValueError:
-        assert False, "Port in ini file is not an integer"
+        raise ValueError(
+            "Port in ini file is not an integer: %s" % files_description
+        ) from None
 
     return ConnectionConfig(token, domain, port)
 

@@ -15,6 +15,10 @@ commit as the change. At release time, "Unreleased" gets the version number.
   a background task waited forever and kept its subscription. It now gives
   up after `SlobsConnection.TIMEOUT` and always unsubscribes.
 - Removed `pyslobs.api`, a leftover module that could not be imported.
+- Changed: a malformed ini file (no `[connection]` section, no `token`, or
+  a non-integer `port`) now raises `ValueError` naming the file, instead
+  of `AssertionError`. Previously the checks were skipped under
+  `python -O`.
 - Docs: corrected the README's subscription section (missing `await`,
   parameter name, sentinel values, event and service names).
 - Packaging: moved from `setup.py` to `pyproject.toml`. The MIT license is
