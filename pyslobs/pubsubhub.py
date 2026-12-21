@@ -48,7 +48,7 @@ class PubSubHub:
         # Map from key ->
         #     (dict mapping from callback_coroutine -> SubscriptionPreferences)
 
-        self._undelivered_messages: dict[str, list[any]] = dict()
+        self._undelivered_messages: dict[str, list[Any]] = dict()
         # Map from key -> list of messages
 
         self._background_tasks = set()  # Prevent tasks from being garbage-collected.

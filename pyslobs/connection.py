@@ -1,5 +1,4 @@
 import asyncio
-from collections import defaultdict
 import json
 import logging
 import time
@@ -179,10 +178,6 @@ class SlobsConnection:
 
         self.websocket = _SlobsWebSocket(connection_config, on_close=None)
 
-        self._response_listeners = dict()
-        self._event_listeners = defaultdict(lambda: set())
-        self._undelivered_response = dict()
-        self._undelivered_events = dict()
         self.hub = PubSubHub()
 
     async def __aenter__(self):
