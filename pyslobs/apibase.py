@@ -64,7 +64,7 @@ class SlobsBase:
     @staticmethod
     def _check_empty(response):
         if response:
-            raise ProtocolError("Expected void response: %s", response)
+            raise ProtocolError("Expected void response: %s" % response)
 
 
 class SlobsService(SlobsBase):

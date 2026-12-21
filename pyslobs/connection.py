@@ -249,8 +249,7 @@ class SlobsConnection:
                         else:
                             raise ProtocolError(
                                 "Message from StreamLabs Desktop should "
-                                "include `id` or `result`: %r",
-                                message,
+                                "include `id` or `result`: %r" % message
                             )
                 except AttributeError:
                     if not self.hub:
