@@ -3,7 +3,7 @@ import asyncio
 import pytest
 
 from fakes import connected, result
-from pyslobs import IVec2
+from pyslobs import ICrop, IVec2
 from pyslobs.slobs.selection import Selection
 
 RESOURCE_ID = 'Selection["abc"]'
@@ -40,3 +40,21 @@ def sent_args(call):
 )
 def test_vectors_are_sent_as_x_y_dicts(call, expected):
     assert sent_args(call) == expected
+
+
+@pytest.mark.parametrize(
+    "transform, expected",
+    [
+        ({"rotation": 12}, {"rotation": 12}),
+        ({"position": IVec2(100, 50)}, {"position": {"x": 100, "y": 50}}),
+        ({"scale": (2, 3)}, {"scale": {"x": 2, "y": 3}}),
+        # Upstream accepts partial dicts; they're passed on unchanged.
+        ({"position": {"x": 10}}, {"position": {"x": 10}}),
+        (
+            {"crop": ICrop(bottom=1, left=2, right=3, top=4)},
+            {"crop": {"bottom": 1, "left": 2, "right": 3, "top": 4}},
+        ),
+    ],
+)
+def test_set_transform_sends_dicts(transform, expected):
+    assert sent_args(lambda s: s.set_transform(transform)) == [expected]

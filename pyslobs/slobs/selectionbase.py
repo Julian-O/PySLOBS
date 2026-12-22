@@ -21,6 +21,19 @@ def _vec2_param(vector: IVec2) -> dict:
     return {"x": x, "y": y}
 
 
+def _marshall_partial_transform(transform: dict) -> dict:
+    # Tuples (including IVec2 and ICrop) would be sent as JSON lists, which
+    # upstream silently ignores. Dicts are passed on unchanged, because
+    # upstream accepts partial ones, e.g. {"x": 10}.
+    result = _translate_dict(transform)
+    for key in ("position", "scale"):
+        if isinstance(result.get(key), (tuple, list)):
+            result[key] = _vec2_param(result[key])
+    if hasattr(result.get("crop"), "_asdict"):
+        result["crop"] = result["crop"]._asdict()
+    return result
+
+
 class SelectionBase:
     async def scene_id(self) -> str:
         response = await self._connection.command("sceneId", self._prepared_params())
@@ -282,12 +295,12 @@ class SelectionBase:
     async def set_transform(self, transform: dict) -> None:
         # The definition of IPartialTransform is a dictionary that may optionally
         # contain:
-        #    position (2-tuple)
-        #    scale (2-tuple)
-        #    crop (a dictionary that may contain top, bottom, left, right mapping to
-        #           ints)
+        #    position (IVec2, 2-tuple, or a dict with x and/or y)
+        #    scale (IVec2, 2-tuple, or a dict with x and/or y)
+        #    crop (ICrop, or a dict that may contain top, bottom, left, right
+        #          mapping to ints)
         #    rotation
-        translated_dict = _translate_dict(transform)
+        translated_dict = _marshall_partial_transform(transform)
         response = await self._connection.command(
             "setTransform", self._prepared_params([translated_dict])
         )
