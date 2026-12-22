@@ -207,9 +207,20 @@ SlobsClass subclasses include:
 Instances of SlobsClass should only be constructed through Services methods and methods
 on other instances. 
 
-Instances may have properties (such as names) that can be accessed. Be careful that the
-values of these properties may be out-of-date if the value was changed within the app
-or if it was changed through a different instance referencing the same StreamLabs Desktop resource.
+Instances may have properties (such as names) that can be accessed. These properties
+are a **snapshot**: they hold what Streamlabs Desktop sent when the instance was fetched,
+or when it was last reloaded. Nothing else changes them, including the instance's own
+methods. For example, after `await item.set_visibility(False)`, `item.visible` still
+holds the old value. They also don't notice changes made within the app or through
+other instances.
+
+To get current values, call `await instance.reload()`. It updates the properties in
+place, with one round trip to Streamlabs Desktop.
+
+(Up to version 2.1.0, some methods, such as `set_name`, `set_visibility`, `set_settings`
+and `set_scale`, updated some properties themselves, and `Scene.get_nodes()` updated
+`Scene.nodes`. Others did not, and `set_scale` stored a wrong position. Code that
+relied on those updates must now call `reload()`.)
 
 Objects can be used to fetch other Objects or `namedtuple`s describing other records 
 in the API.

@@ -21,6 +21,8 @@ from .typedefs import ISceneNodeAddOptions, TSourceType
 
 
 class Scene(SlobsClass):
+    _model_factory = staticmethod(scene_factory)
+
     def __init__(
         self,
         connection,
@@ -166,10 +168,7 @@ class Scene(SlobsClass):
 
     async def get_nodes(self):  # -> Source
         response = await self._connection.command("getNodes", self._prepared_params())
-        result = [scenenode_factory(self._connection, source) for source in response]
-        # Update attributes as a side effect
-        self._nodes = result
-        return result
+        return [scenenode_factory(self._connection, source) for source in response]
 
     async def get_root_nodes(self):
         response = await self._connection.command(
@@ -212,9 +211,6 @@ class Scene(SlobsClass):
             "setName", self._prepared_params([new_name])
         )
         self._check_empty(response)
-
-        # Update local cache.
-        self._name = new_name
 
 
 register(Scene)

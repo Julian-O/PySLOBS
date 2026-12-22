@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 
 
 class SceneNode(SlobsClass):
+    _model_factory = staticmethod(scenenode_factory)
+
     def __init__(
         self,
         connection,
@@ -253,7 +255,6 @@ class SceneItemFolder(SceneNode):
             "setName", self._prepared_params([new_name])
         )
         self._check_empty(response)
-        self._name = new_name
 
     async def ungroup(self):
         response = await self._connection.command("ungroup", self._prepared_params())
@@ -388,30 +389,19 @@ class SceneItem(SceneNode):
             "setScale", self._prepared_params(params)
         )
         self._check_empty(response)
-        self._transform = ITransform(
-            crop=self._transform.crop,
-            position=origin if origin else self.transform.position,
-            rotation=self._transform.rotation,
-            scale=new_scale_model,
-        )
 
     async def set_settings(self, settings: dict[Any, Any]) -> None:
         params = {}
         if settings.get("locked", None) is not None:
             params["locked"] = settings["locked"]
-            self._locked = settings["locked"]
         if settings.get("recording_visible", None) is not None:
             params["recordingVisible"] = settings["recording_visible"]
-            self._recording_visible = settings["recording_visible"]
         if settings.get("stream_visible", None) is not None:
             params["streamVisible"] = settings["stream_visible"]
-            self._stream_visible = settings["stream_visible"]
         if settings.get("transform", None) is not None:
             params["transform"] = self.marshall_transform(settings["transform"])
-            self._transform = settings["transform"]
         if settings.get("visible", None) is not None:
             params["visible"] = settings["visible"]
-            self._visible = settings["visible"]
 
         response = await self._connection.command(
             "setSettings",
@@ -430,7 +420,6 @@ class SceneItem(SceneNode):
         response = await self._connection.command(
             "setVisibility", self._prepared_params([visible])
         )
-        self._visible = visible
         self._check_empty(response)
 
     async def stretch_to_screen(self):

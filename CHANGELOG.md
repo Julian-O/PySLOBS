@@ -3,8 +3,18 @@
 User-visible changes, for release notes. Each entry is added in the same
 commit as the change. At release time, "Unreleased" gets the version number.
 
-## Unreleased
+## Unreleased (will be 3.0.0)
 
+- **Changed (existing clients may need to change):** the properties of
+  scenes, scene items, folders and sources are now strictly a snapshot of
+  what Streamlabs Desktop sent when the object was fetched or reloaded.
+  `set_name`, `set_visibility`, `set_settings` and `set_scale` no longer
+  update them, and `Scene.get_nodes()` no longer updates `Scene.nodes`.
+  Code that read a property after changing it must call `reload()` first.
+  Before, some methods updated the cache and others didn't, and
+  `set_scale` stored a wrong position.
+- Added: `reload()` on scenes, scene items, folders and sources, which
+  refreshes their properties in place.
 - Fixed: if Streamlabs Desktop sent a scene item's position as a list
   rather than a dict, `transform.position` was a 1-tuple containing an
   `IVec2` instead of an `IVec2`, so `.position.x` raised `AttributeError`.

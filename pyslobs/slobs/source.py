@@ -7,6 +7,8 @@ from .factories import source_factory, register
 
 
 class Source(SlobsClass):
+    _model_factory = staticmethod(source_factory)
+
     # There is an undocumented Configurable field. Sharing here without knowing what
     # it means.
 
