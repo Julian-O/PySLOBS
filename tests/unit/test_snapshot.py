@@ -61,7 +61,7 @@ def test_scene_set_name_does_not_change_the_snapshot():
 
 
 def test_scene_reload_keeps_resource_id():
-    # Upstream's Scene.getModel reply has no resourceId.
+    # Streamlabs Desktop's Scene.getModel reply has no resourceId.
     scene_json = {"resourceId": 'Scene["scene1"]', "id": "scene1", "name": "Old"}
     reply = {"id": "scene1", "name": "New", "nodes": [scene_item_json()]}
 

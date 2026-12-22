@@ -31,8 +31,8 @@ starting a feature.
 ## Streamlabs source (for cross-referencing)
 - Shallow clone at `D:\Users\Julian\Documents\GitHub\streamlabs-desktop`.
   The external API is in `app/services/api/external-api/`.
-- Reviewed at upstream commit `2eaae0c` (2026-12-18). When pulling a newer
-  version, diff that folder against this commit to see what changed.
+- Reviewed at Streamlabs commit `2eaae0c` (2026-12-18). When pulling a
+  newer version, diff that folder against this commit to see what changed.
 - The user's TypeScript is limited: explain any excerpt in Python terms.
 
 ## Running things
@@ -49,7 +49,7 @@ starting a feature.
 - The public API uses PEP 8 names. camelCase from the JS API becomes
   snake_case, and names that clash with Python reserved words or builtins get
   a trailing `_` (`id_`, `type_`, `async_`).
-- Services and classes mirror the upstream API docs one-to-one. Python
+- Services and classes mirror the Streamlabs API docs one-to-one. Python
   service class names must match the JS resource names exactly, because they
   are used as the `resource_id`.
 - Where behaviour differs from the published API docs, add a comment at that

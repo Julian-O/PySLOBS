@@ -15,7 +15,7 @@ from .factories import (
 
 
 def _vec2_param(vector: IVec2) -> dict:
-    # Upstream expects {"x": ..., "y": ...}. IVec2 is a namedtuple, which
+    # Streamlabs Desktop expects {"x": ..., "y": ...}. IVec2 is a namedtuple, which
     # would otherwise be sent as a JSON list and silently ignored.
     x, y = vector
     return {"x": x, "y": y}
@@ -23,8 +23,8 @@ def _vec2_param(vector: IVec2) -> dict:
 
 def _marshall_partial_transform(transform: dict) -> dict:
     # Tuples (including IVec2 and ICrop) would be sent as JSON lists, which
-    # upstream silently ignores. Dicts are passed on unchanged, because
-    # upstream accepts partial ones, e.g. {"x": 10}.
+    # Streamlabs Desktop silently ignores. Dicts are passed on unchanged, because
+    # Streamlabs Desktop accepts partial ones, e.g. {"x": 10}.
     result = _translate_dict(transform)
     for key in ("position", "scale"):
         if isinstance(result.get(key), (tuple, list)):

@@ -51,7 +51,7 @@ def test_vectors_are_sent_as_x_y_dicts(call, expected):
         ({"rotation": 12}, {"rotation": 12}),
         ({"position": IVec2(100, 50)}, {"position": {"x": 100, "y": 50}}),
         ({"scale": (2, 3)}, {"scale": {"x": 2, "y": 3}}),
-        # Upstream accepts partial dicts; they're passed on unchanged.
+        # Streamlabs Desktop accepts partial dicts; they're passed on unchanged.
         ({"position": {"x": 10}}, {"position": {"x": 10}}),
         (
             {"crop": ICrop(bottom=1, left=2, right=3, top=4)},

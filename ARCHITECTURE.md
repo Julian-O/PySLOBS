@@ -30,7 +30,7 @@
    can also notify callbacks on unsubscribe or close (the `UNSUBSCRIBED` and
    `CLOSED` sentinels).
 
-5. **`apibase.py`**: base classes that map the upstream API concepts:
+5. **`apibase.py`**: base classes that map the Streamlabs API concepts:
    - Service → `SlobsService`. Its `resource_id` is the class name.
    - Class → `SlobsClass`, with `resource_id` and `source_id`. Property
      values are strict snapshots: only fetching or `reload()` changes them.
@@ -45,8 +45,8 @@
    and turn the JSON reply into Python objects.
    - `factories.py` builds `SlobsClass` instances from JSON dicts. Classes
      register themselves (`register(cls)`) so the factories avoid circular
-     imports. The factories also absorb upstream inconsistencies (missing
-     ids, position as a list or a dict).
+     imports. The factories also absorb Streamlabs Desktop's
+     inconsistencies (missing ids, position as a list or a dict).
    - `typedefs.py` holds the namedtuples, enums and dict-translation helpers.
    - `selectionbase.py` holds the behaviour shared by `Selection` and
      `SelectionService`.
@@ -59,7 +59,7 @@ notices and cleans up (closes the hub, notifying `CLOSED` subscribers).
 Calling a method after that raises `ProtocolError`.
 
 ## Tests ("exercises")
-The upstream behaviour depends on the app version, the hardware and the
+Streamlabs Desktop's behaviour depends on the app version, the hardware and the
 configuration, so most testing is manual "exercising" against a live app.
 See `PROGRESS.md`.
 Live exercises are in `tests/live/`.
