@@ -41,6 +41,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
   file. It now returns the new scene node.
 - Fixed: `Selection.get_last_selected` (and
   `SelectionService.get_last_selected`) always raised `AttributeError`.
+- Fixed: `Scene.get_selection(ids)` sent the ids as separate arguments,
+  so Streamlabs Desktop received only the first id, as a string. The list
+  is now sent as one argument.
 - Removed `pyslobs.api`, a leftover module that could not be imported.
 - Changed: a malformed ini file (no `[connection]` section, no `token`, or
   a non-integer `port`) now raises `ValueError` naming the file, instead

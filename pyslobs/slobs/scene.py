@@ -3,9 +3,11 @@ from ..apibase import SlobsClass
 
 if TYPE_CHECKING:
     from .scenenode import SceneNode, SceneItem
+    from .selection import Selection
 else:
     SceneNode = int
     SceneItem = int
+    Selection = int
 
 from .source import Source
 from .factories import (
@@ -176,9 +178,9 @@ class Scene(SlobsClass):
         )
         return [scenenode_factory(self._connection, node) for node in response]
 
-    async def get_selection(self, ids: list[str] | None = None):
+    async def get_selection(self, ids: list[str] | None = None) -> Selection:
         response = await self._connection.command(
-            "getSelection", self._prepared_params(ids)
+            "getSelection", self._prepared_params([] if ids is None else [ids])
         )
         return selection_factory(self._connection, response)
 
