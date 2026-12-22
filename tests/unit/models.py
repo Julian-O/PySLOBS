@@ -25,3 +25,15 @@ def scene_item_json(position=None, name="Item"):
         },
         "visible": True,
     }
+
+
+def folder_json(name="Folder"):
+    """A getModel-style reply for a folder. Streamlabs Desktop sends no resourceId."""
+    return {
+        "id": "folder1",
+        "sceneId": "scene1",
+        "sceneNodeType": "folder",
+        "parentId": None,
+        "name": name,
+        "childrenIds": [],
+    }

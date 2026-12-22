@@ -6,6 +6,9 @@ This code should not be used by the client, but it is shared between a
 number of SlobsService and SlobsClasses so it has been grouped together.
 """
 
+import json
+import warnings
+
 from .typedefs import TSceneNodeType, ITransform, IVec2, ICrop
 
 CLASSES = {}
@@ -68,14 +71,45 @@ def sceneitem_factory(connection, json_dict):
     )
 
 
+def _folder_resource_id(scene_id, folder_id):
+    return "SceneItemFolder" + json.dumps([scene_id, folder_id])
+
+
+def _parse_resource_id(resource_id):
+    """Split a resource id the way Streamlabs does: (class name, arguments)."""
+    class_name = resource_id.split("[")[0]
+    return class_name, json.loads(resource_id[len(class_name) :])
+
+
 def sceneitemfolder_factory(connection, json_dict):
     # Found children_ids as part of the dict, but not the spec.
     # Might like to add in if useful to avoid a call.
+
+    # Streamlabs Desktop's folder model never includes a resourceId (unlike
+    # scene items, whose model function adds one), so we always build it.
+    # Streamlabs turns a resource id back into an object by taking the
+    # text before the first "[" as the class name and parsing the rest
+    # as a JSON list of constructor arguments (Streamlabs source,
+    # app/services/api/external-api.ts, lines 109-111 at 2eaae0c). The
+    # folder constructor takes (sceneId, nodeId). This format is
+    # undocumented, so a change in Streamlabs Desktop could break folders
+    # silently. If Streamlabs Desktop starts sending a resourceId, we want to know: a warning if
+    # it means the same as ours, a failure if it doesn't.
+    resource_id = _folder_resource_id(json_dict["sceneId"], json_dict["id"])
+    if "resourceId" in json_dict:
+        sent = json_dict["resourceId"]
+        assert _parse_resource_id(sent) == _parse_resource_id(resource_id), (
+            "Streamlabs now sends a folder resourceId (%r) that differs from the"
+            " one PySLOBS builds (%r). Use the one sent instead." % (sent, resource_id)
+        )
+        warnings.warn(
+            "Streamlabs now sends a folder resourceId (%r). It matches the one"
+            " PySLOBS builds, so PySLOBS can switch to using it." % sent,
+            stacklevel=2,
+        )
     return CLASSES["SceneItemFolder"](
         connection=connection,
-        # resourceId/sourceId oddly not part of the returned dict.
-        # fall back to id? Doesn't seem to work.
-        resource_id=json_dict.get("resourceId", json_dict["id"]),
+        resource_id=resource_id,
         source_id=json_dict.get("sourceId"),
         id_=json_dict["id"],
         name=json_dict["name"],

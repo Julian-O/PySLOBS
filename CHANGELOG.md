@@ -44,6 +44,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
 - Fixed: `Scene.get_selection(ids)` sent the ids as separate arguments,
   so Streamlabs Desktop received only the first id, as a string. The list
   is now sent as one argument.
+- Fixed: every method called on a scene item folder failed, because
+  Streamlabs Desktop doesn't send folders' resource ids and PySLOBS used
+  the folder's id instead. PySLOBS now builds the resource id itself.
 - Removed `pyslobs.api`, a leftover module that could not be imported.
 - Changed: a malformed ini file (no `[connection]` section, no `token`, or
   a non-integer `port`) now raises `ValueError` naming the file, instead

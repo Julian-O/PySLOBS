@@ -1,10 +1,13 @@
+import asyncio
+
 import pytest
 
 import pyslobs  # noqa: F401  Registers the classes the factories build.
-from pyslobs.slobs.factories import sceneitem_factory
+from pyslobs.slobs.factories import sceneitem_factory, sceneitemfolder_factory
 from pyslobs.slobs.typedefs import IVec2
 
-from models import scene_item_json
+from fakes import connected, result
+from models import folder_json, scene_item_json
 
 
 @pytest.mark.parametrize("position", [[3, 4], {"x": 3, "y": 4}])
@@ -12,3 +15,37 @@ def test_position_becomes_ivec2(position):
     # Streamlabs sends the position as either a list or a dict.
     item = sceneitem_factory(None, scene_item_json(position))
     assert item.transform.position == IVec2(x=3, y=4)
+
+
+def test_folder_gets_a_usable_resource_id():
+    folder = sceneitemfolder_factory(None, folder_json())
+    assert folder.resource_id == 'SceneItemFolder["scene1", "folder1"]'
+
+
+def test_folder_methods_send_the_built_resource_id():
+    async def body():
+        async with connected(lambda method, params: result(None)) as (
+            connection,
+            fake,
+        ):
+            folder = sceneitemfolder_factory(connection, folder_json())
+            await folder.set_name("Renamed")
+            [(_, params)] = fake.sent
+            return params["resource"]
+
+    assert asyncio.run(body()) == 'SceneItemFolder["scene1", "folder1"]'
+
+
+def test_folder_with_a_matching_resource_id_warns():
+    # Streamlabs Desktop doesn't send one; if it starts to, we want to know.
+    # Spacing differs from ours, but it parses to the same thing.
+    json_dict = dict(folder_json(), resourceId='SceneItemFolder["scene1","folder1"]')
+    with pytest.warns(UserWarning, match="matches the one PySLOBS builds"):
+        folder = sceneitemfolder_factory(None, json_dict)
+    assert folder.resource_id == 'SceneItemFolder["scene1", "folder1"]'
+
+
+def test_folder_with_a_different_resource_id_fails():
+    json_dict = dict(folder_json(), resourceId='SceneItemFolder["other", "f"]')
+    with pytest.raises(AssertionError, match="differs from the one PySLOBS builds"):
+        sceneitemfolder_factory(None, json_dict)
