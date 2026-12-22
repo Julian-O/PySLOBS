@@ -17,6 +17,8 @@ commit as the change. At release time, "Unreleased" gets the version number.
 - Fixed: commands that fail asynchronously in Streamlabs Desktop (a
   rejected promise) now raise `ProtocolError` instead of returning the
   error details as if they were the result.
+- Fixed: `PerformanceService.get_model` filled `bandwidth` and
+  `frame_rate` with the number of dropped frames.
 - Removed `pyslobs.api`, a leftover module that could not be imported.
 - Changed: a malformed ini file (no `[connection]` section, no `token`, or
   a non-integer `port`) now raises `ValueError` naming the file, instead
