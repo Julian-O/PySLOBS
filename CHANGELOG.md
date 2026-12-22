@@ -37,6 +37,8 @@ commit as the change. At release time, "Unreleased" gets the version number.
   given as an `ICrop`, as lists, which Streamlabs Desktop did not
   understand. They are now sent as dicts. Dicts are still passed on
   unchanged, so partial values such as `{"x": 10}` work.
+- Fixed: `Scene.add_file` always raised `TypeError` after adding the
+  file. It now returns the new scene node.
 - Removed `pyslobs.api`, a leftover module that could not be imported.
 - Changed: a malformed ini file (no `[connection]` section, no `token`, or
   a non-integer `port`) now raises `ValueError` naming the file, instead

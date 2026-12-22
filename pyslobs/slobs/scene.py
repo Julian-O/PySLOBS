@@ -60,7 +60,7 @@ class Scene(SlobsClass):
         response = await self._connection.command(
             "addFile", self._prepared_params([str(path), folder_id])
         )
-        raise scenenode_factory(self._connection, response)
+        return scenenode_factory(self._connection, response)
 
     async def add_source(
         self, source_id: str, options: ISceneNodeAddOptions | None = None
