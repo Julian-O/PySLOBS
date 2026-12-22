@@ -14,6 +14,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
 - Fixed: if a command's reply was a promise and the result never arrived,
   a background task waited forever and kept its subscription. It now gives
   up after `SlobsConnection.TIMEOUT` and always unsubscribes.
+- Fixed: commands that fail asynchronously in Streamlabs Desktop (a
+  rejected promise) now raise `ProtocolError` instead of returning the
+  error details as if they were the result.
 - Removed `pyslobs.api`, a leftover module that could not be imported.
 - Changed: a malformed ini file (no `[connection]` section, no `token`, or
   a non-integer `port`) now raises `ValueError` naming the file, instead
