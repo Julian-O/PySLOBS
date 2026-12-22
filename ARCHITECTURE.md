@@ -69,4 +69,13 @@ Live exercises are in `tests/live/`.
 - `test_stress.py` and `test_networkfailures.py`: unittest-style, but they
   still need a live app.
 
+Offline unit tests are in `tests/unit/`, run with pytest. `fakes.py`
+replaces `_SlobsWebSocket` with `FakeWebSocket`, which records each command
+sent and answers with scripted replies (immediate results, errors, and
+promises that resolve, reject or never arrive). `connected()` gives a
+`SlobsConnection` with background processing running. The tests can check
+what was sent as well as what came back, but they only show what PySLOBS
+does with the replies we script; whether Streamlabs really sends those
+replies still needs the live exercises.
+
 `examples/` holds small user-facing demo scripts. They aren't packaged.

@@ -17,6 +17,10 @@ However, they have not all been tested.
 
 ### Testing
 
+The parts of PySLOBS that don't depend on the live app (the connection
+handling, the ini file and the conversion of replies) have offline unit
+tests in `tests/unit/`, run with pytest. For the rest:
+
 It is difficult to write meaningful unit tests; the API is incompletely 
 defined, and often depends unpredictably on the hardware set up, the
 StreamLabs OBS configuration and no doubt the version.

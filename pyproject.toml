@@ -32,7 +32,12 @@ classifiers = [
 Homepage = "https://github.com/Julian-O/pyslobs"
 
 [dependency-groups]
-dev = ["black", "build"]
+dev = ["black", "build", "pytest"]
+
+[tool.pytest.ini_options]
+# Only the offline unit tests. tests/live/ connects to a running
+# Streamlabs Desktop, and some of it goes live on stream.
+testpaths = ["tests/unit"]
 
 [tool.setuptools.packages.find]
 include = ["pyslobs*"]

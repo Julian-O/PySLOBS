@@ -61,6 +61,10 @@ wanted to use first.
 
 See `PROGRESS.md` for an idea of what is and isn't tested.
 
+Offline unit tests are in `tests/unit/` (`python -m pytest`). The exercises
+in `tests/live/` need a running Streamlabs Desktop; some of them change its
+configuration, and some go live on stream.
+
 ### Usage
 
 #### Calling asyncio libraries

@@ -40,7 +40,10 @@ starting a feature.
 - Everything in `tests/live/` and `examples/` connects to a live Streamlabs
   Desktop. Ask before running any of it. The read-write exercises change the
   configuration. The destructive ones **go live on stream**.
-- There are no offline unit tests yet.
+- Offline unit tests are in `tests/unit/`. Run them with `python -m pytest`
+  from the repo root (pyproject.toml limits pytest to `tests/unit/`). They
+  are safe to run without asking. `tests/unit/fakes.py` provides a fake
+  Streamlabs Desktop.
 
 ## Conventions
 - The public API uses PEP 8 names. camelCase from the JS API becomes
@@ -58,5 +61,7 @@ starting a feature.
   affects the README and updates it in the same commit.
 - Every user-visible change (fix, feature, behaviour change) adds a line
   under "Unreleased" in `CHANGELOG.md`, in the same commit as the change.
+- Every bug fix adds a unit test that fails before the fix and passes
+  after it, where the bug can be reproduced offline.
 - When the version in `pyproject.toml` changes, also check the "tested on"
   versions in the README.
