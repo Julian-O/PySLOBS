@@ -162,6 +162,6 @@ if __name__ == "__main__":
     import logging
 
     logging.basicConfig(level=logging.DEBUG)
-    from tests.runexercise import run_exercise
+    from tests.live.runexercise import run_exercise
 
     run_exercise(exercise_selection_rw)

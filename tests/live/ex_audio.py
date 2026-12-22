@@ -1,6 +1,6 @@
 from pyslobs import AudioService, ScenesService
-import tests.formatters as pp
-from tests.preservers import AudioSourcePreserver
+import tests.live.formatters as pp
+from tests.live.preservers import AudioSourcePreserver
 
 
 async def list_all_audio_sources(conn):
@@ -87,6 +87,6 @@ async def exercise_audioservice_rw(conn):
 
 
 if __name__ == "__main__":
-    from tests.runexercise import run_exercise
+    from tests.live.runexercise import run_exercise
 
     run_exercise(exercise_audioservice_ro)

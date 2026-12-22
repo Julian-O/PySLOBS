@@ -48,6 +48,6 @@ async def exercise_streaming_destructive(conn):
 
 
 if __name__ == "__main__":
-    from tests.runexercise import run_exercise
+    from tests.live.runexercise import run_exercise
 
     run_exercise(exercise_streaming_ro)

@@ -60,7 +60,8 @@ Calling a method after that raises `ProtocolError`.
 The upstream behaviour depends on the app version, the hardware and the
 configuration, so most testing is manual "exercising" against a live app.
 See `PROGRESS.md`.
-- `tests/ex_*.py`: each file has `_ro`, `_rw`, UI and destructive
+Live exercises are in `tests/live/`.
+- `ex_*.py`: each file has `_ro`, `_rw`, UI and destructive
   functions. `ex_all.py` runs them all. `runexercise.py` is the harness.
 - `preservers.py`: async context managers that create temporary resources
   or restore state afterwards (`TestScene`, `StudioModeDisabled`, …).

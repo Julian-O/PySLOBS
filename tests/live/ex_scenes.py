@@ -42,6 +42,6 @@ async def exercise_scenesservice_rw(conn):
 
 
 if __name__ == "__main__":
-    from tests.runexercise import run_exercise
+    from tests.live.runexercise import run_exercise
 
     run_exercise(exercise_scenesservice_ro)
