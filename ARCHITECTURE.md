@@ -33,7 +33,9 @@
 5. **`apibase.py`**: base classes that map the upstream API concepts:
    - Service → `SlobsService`. Its `resource_id` is the class name.
    - Class → `SlobsClass`, with `resource_id` and `source_id`. Property
-     values are snapshots and can go stale.
+     values are strict snapshots: only fetching or `reload()` changes them.
+     `reload()` sends `getModel` and rebuilds the object with the class's
+     `_model_factory`, keeping the ids (some replies lack `resourceId`).
    - Interface → `namedtuple`. Type → `Enum`.
    - `Event` wraps a subscribable service event. `subscribe()` returns an
      `_EventSubscription`, which can be used as an async context manager.

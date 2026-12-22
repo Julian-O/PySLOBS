@@ -81,10 +81,18 @@ class SlobsService(SlobsBase):
 class SlobsClass(SlobsBase):
     """Base class for proxies to "Classes" in the data model
 
-    Attributes are read-only, and are at risk of being out-of-date
-    if there are changes to the server or to other instances referring
-    to the same API entity.
+    Attributes are read-only snapshots: they hold what Streamlabs Desktop
+    sent when the object was fetched, or last reloaded. No other method
+    changes them, not even the object's own setters. Call reload() to get
+    current values.
     """
+
+    # Subclasses with cached attributes set this to the factory that
+    # builds an instance from a getModel reply (as a staticmethod).
+    _model_factory = None
+
+    # Never change, and are missing from some getModel replies.
+    _IDENTITY_ATTRIBUTES = ("_connection", "_resource_id", "_source_id")
 
     """ 
         Design note: Ids.
@@ -114,6 +122,16 @@ class SlobsClass(SlobsBase):
     @property
     def resource_id(self):
         return self._resource_id
+
+    async def reload(self) -> None:
+        """Replace the cached attributes with current values."""
+        if self._model_factory is None:
+            return  # Nothing is cached.
+        response = await self._connection.command("getModel", self._prepared_params())
+        fresh = self._model_factory(self._connection, response)
+        for name, value in vars(fresh).items():
+            if name not in self._IDENTITY_ATTRIBUTES:
+                setattr(self, name, value)
 
     def __str__(self):
         # Override to use source_id instead.
