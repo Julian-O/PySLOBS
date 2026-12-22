@@ -128,7 +128,7 @@ class SelectionBase:
 
     async def get_last_selected(self) -> SceneNode:
         response = await self._connection.command(
-            "getLastSelected", self._prtepared_params()
+            "getLastSelected", self._prepared_params()
         )
         return scenenode_factory(self._connection, response)
 

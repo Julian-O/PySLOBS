@@ -4,7 +4,9 @@ import pytest
 
 from fakes import connected, result
 from pyslobs import ICrop, IVec2
+from models import scene_item_json
 from pyslobs.slobs.selection import Selection
+from pyslobs.slobs.scenenode import SceneItem
 
 RESOURCE_ID = 'Selection["abc"]'
 
@@ -58,3 +60,18 @@ def test_vectors_are_sent_as_x_y_dicts(call, expected):
 )
 def test_set_transform_sends_dicts(transform, expected):
     assert sent_args(lambda s: s.set_transform(transform)) == [expected]
+
+
+def test_get_last_selected_returns_the_node():
+    async def body():
+        async with connected(
+            lambda method, params: result(scene_item_json(name="Last"))
+        ) as (connection, fake):
+            node = await Selection(connection, RESOURCE_ID).get_last_selected()
+            [(method, _)] = fake.sent
+            return node, method
+
+    node, method = asyncio.run(body())
+    assert method == "getLastSelected"
+    assert isinstance(node, SceneItem)
+    assert node.name == "Last"
