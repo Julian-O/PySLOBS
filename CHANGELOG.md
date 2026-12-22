@@ -19,6 +19,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
   error details as if they were the result.
 - Fixed: `PerformanceService.get_model` filled `bandwidth` and
   `frame_rate` with the number of dropped frames.
+- Fixed: `Selection.scale` and `scale_with_offset` (and the same methods
+  on `SelectionService`) sent their `IVec2` arguments as lists, which
+  Streamlabs Desktop silently ignored. They are now sent as `{x, y}`.
 - Removed `pyslobs.api`, a leftover module that could not be imported.
 - Changed: a malformed ini file (no `[connection]` section, no `token`, or
   a non-integer `port`) now raises `ValueError` naming the file, instead

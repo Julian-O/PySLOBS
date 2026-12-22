@@ -130,7 +130,7 @@ async def manipulate_selected(conn) -> None:
         await sts.fit_to_screen()
 
         # Scale it - no origin
-        # Send right code, but doesn't display for unclear reasons.
+        # These used to be sent as lists and were silently ignored.
         # Tried treating as factor and as final size.
         await sts.scale(IVec2(5, 5))
         await sts.scale(IVec2(1, 1), IVec2(2, 2))

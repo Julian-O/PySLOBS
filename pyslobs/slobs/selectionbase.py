@@ -14,6 +14,13 @@ from .factories import (
     A mixin to support both. """
 
 
+def _vec2_param(vector: IVec2) -> dict:
+    # Upstream expects {"x": ..., "y": ...}. IVec2 is a namedtuple, which
+    # would otherwise be sent as a JSON list and silently ignored.
+    x, y = vector
+    return {"x": x, "y": y}
+
+
 class SelectionBase:
     async def scene_id(self) -> str:
         response = await self._connection.command("sceneId", self._prepared_params())
@@ -210,14 +217,18 @@ class SelectionBase:
         self._check_empty(response)
 
     async def scale(self, scale: IVec2, origin: IVec2 | None = None) -> None:
+        params = [_vec2_param(scale)]
+        if origin:
+            params.append(_vec2_param(origin))
         response = await self._connection.command(
-            "scale", self._prepared_params([scale, origin] if origin else [scale])
+            "scale", self._prepared_params(params)
         )
         self._check_empty(response)
 
     async def scale_with_offset(self, scale: IVec2, offset: IVec2) -> None:
         response = await self._connection.command(
-            "scaleWithOffset", self._prepared_params([scale, offset])
+            "scaleWithOffset",
+            self._prepared_params([_vec2_param(scale), _vec2_param(offset)]),
         )
         self._check_empty(response)
 
