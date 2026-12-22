@@ -232,9 +232,21 @@ class SlobsConnection:
                             key = message["id"]
                             await self.hub.publish(key=key, message=message)
                         elif "result" in message:
-                            # This is a response to a subscription.
-                            key = message["result"]["resourceId"]
-                            data = message["result"].get("data", None)
+                            # This is a response to a subscription, or the
+                            # outcome of a promise.
+                            result = message["result"]
+                            key = result["resourceId"]
+                            data = result.get("data", None)
+                            if result.get("emitter") == "PROMISE" and result.get(
+                                "isRejected"
+                            ):
+                                # Streamlabs reports a failed promise with
+                                # isRejected; the data holds the error details,
+                                # not a result.
+                                if isinstance(data, dict) and "error" in data:
+                                    data = ProtocolError(data["error"])
+                                else:
+                                    data = ProtocolError("Promise rejected: %r" % data)
                             await self.hub.publish(key=key, message=data)
                         else:
                             raise ProtocolError(

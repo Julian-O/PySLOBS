@@ -28,6 +28,13 @@ starting a feature.
   installs don't get it.
 - Releases are built with `python -m build` (a PyCharm shortcut).
 
+## Streamlabs source (for cross-referencing)
+- Shallow clone at `D:\Users\Julian\Documents\GitHub\streamlabs-desktop`.
+  The external API is in `app/services/api/external-api/`.
+- Reviewed at upstream commit `2eaae0c` (2026-12-18). When pulling a newer
+  version, diff that folder against this commit to see what changed.
+- The user's TypeScript is limited: explain any excerpt in Python terms.
+
 ## Running things
 - Python 3.10 or later. Uses `X | None` syntax, not `Optional`.
 - Everything in `tests/` and `examples/` connects to a live Streamlabs
