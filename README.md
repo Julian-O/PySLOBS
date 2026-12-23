@@ -333,6 +333,11 @@ this was reported to Streamlabs with no response.
   waits for its reply, the command raises `ConnectionClosedError` (a subclass
   of `ProtocolError`) at once. Commands sent after that raise it too. Nothing
   more will work on that connection; connect again.
+* These methods return `None` when nothing is found or created, so check
+  for it: `ScenesService.get_scene`, `SourcesService.get_source`,
+  `Scene.get_node`, `Scene.get_folder`, `Scene.get_item`,
+  `Scene.get_node_by_name`, `Scene.add_source`,
+  `Scene.create_and_add_source` and `Scene.add_file`.
 * A command raises `asyncio.TimeoutError` if no reply arrives within
   `SlobsConnection.TIMEOUT` seconds (default 5). This can happen if
   Streamlabs Desktop is slow (e.g. with hundreds of scenes; raise

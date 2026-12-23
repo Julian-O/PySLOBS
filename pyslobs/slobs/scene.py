@@ -2,11 +2,12 @@ from typing import Any, TYPE_CHECKING
 from ..apibase import SlobsClass
 
 if TYPE_CHECKING:
-    from .scenenode import SceneNode, SceneItem
+    from .scenenode import SceneNode, SceneItem, SceneItemFolder
     from .selection import Selection
 else:
     SceneNode = int
     SceneItem = int
+    SceneItemFolder = int
     Selection = int
 
 from .source import Source
@@ -59,15 +60,15 @@ class Scene(SlobsClass):
     def id(self):
         return self._id
 
-    async def add_file(self, path, folder_id: str | None = None) -> SceneNode:
+    async def add_file(self, path, folder_id: str | None = None) -> SceneNode | None:
         response = await self._connection.command(
             "addFile", self._prepared_params([str(path), folder_id])
         )
-        return scenenode_factory(self._connection, response)
+        return scenenode_factory(self._connection, response) if response else None
 
     async def add_source(
         self, source_id: str, options: ISceneNodeAddOptions | None = None
-    ) -> SceneItem:
+    ) -> SceneItem | None:
         options_dict = {}
         if options:
             if options.id is not None:
@@ -84,7 +85,7 @@ class Scene(SlobsClass):
         response = await self._connection.command(
             "addSource", self._prepared_params([source_id, options_dict])
         )
-        return sceneitem_factory(self._connection, response)
+        return sceneitem_factory(self._connection, response) if response else None
 
     async def can_add_source(self, source_id: str) -> bool:
         response = await self._connection.command(
@@ -98,11 +99,11 @@ class Scene(SlobsClass):
 
     async def create_and_add_source(
         self, name: str, type_: TSourceType, settings: dict[Any, Any] | None = None
-    ):  # -> SceneItem:
+    ) -> SceneItem | None:
         response = await self._connection.command(
             "createAndAddSource", self._prepared_params([name, type_, settings])
         )
-        return sceneitem_factory(self._connection, response)
+        return sceneitem_factory(self._connection, response) if response else None
 
     async def create_folder(self, name: str):  # -> SceneItem:
         response = await self._connection.command(
@@ -110,10 +111,12 @@ class Scene(SlobsClass):
         )
         return sceneitemfolder_factory(self._connection, response)
 
-    async def get_folder(self, scene_folder_id: str):  # -> SceneItemFolder:
+    async def get_folder(self, scene_folder_id: str) -> SceneItemFolder | None:
         response = await self._connection.command(
             "getFolder", self._prepared_params([scene_folder_id])
         )
+        if not response:
+            return None
         return sceneitemfolder_factory(self._connection, response)
 
     async def get_folders(self):  # -> list[SceneItemFolder]:
@@ -154,11 +157,11 @@ class Scene(SlobsClass):
         )
         return [source_factory(self._connection, source) for source in response]
 
-    async def get_node(self, scene_node_id):  # -> Source
+    async def get_node(self, scene_node_id) -> SceneNode | None:
         response = await self._connection.command(
             "getNode", self._prepared_params([scene_node_id])
         )
-        return scenenode_factory(self._connection, response)
+        return scenenode_factory(self._connection, response) if response else None
 
     async def get_node_by_name(self, name: str) -> SceneNode | None:
         response = await self._connection.command(

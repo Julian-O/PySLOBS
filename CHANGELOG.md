@@ -35,6 +35,10 @@ commit as the change. At release time, "Unreleased" gets the version number.
   raises an error and the connection keeps working. Connecting while
   Streamlabs Desktop is busy now raises `BusyError` instead of failing with
   "Response id mismatch".
+- Fixed: `ScenesService.get_scene`, `SourcesService.get_source`,
+  `Scene.get_node`, `Scene.get_folder`, `Scene.add_source`,
+  `Scene.create_and_add_source` and `Scene.add_file` crashed with
+  `KeyError` when nothing was found or created. They now return `None`.
 - Fixed: a command waiting for its reply when the connection was closed
   or lost waited the full `TIMEOUT` and raised a misleading `TimeoutError`.
   It now raises `ConnectionClosedError` at once.

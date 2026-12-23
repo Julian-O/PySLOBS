@@ -53,11 +53,11 @@ class SourcesService(SlobsService):
             for subitem in response
         ]
 
-    async def get_source(self, source_id: str) -> Source:
+    async def get_source(self, source_id: str) -> Source | None:
         response = await self._connection.command(
             "getSource", self._prepared_params([source_id])
         )
-        return source_factory(self._connection, response)
+        return source_factory(self._connection, response) if response else None
 
     async def get_sources(self) -> List[Source]:
         response = await self._connection.command(
