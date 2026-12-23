@@ -333,6 +333,30 @@ this was reported to Streamlabs with no response.
   waits for its reply, the command raises `ConnectionClosedError` (a subclass
   of `ProtocolError`) at once. Commands sent after that raise it too. Nothing
   more will work on that connection; connect again.
+* **Dual-output collections hold two copies of every item.** The first time
+  dual output is switched on, Streamlabs Desktop converts the scene
+  collection: for every item and folder it adds a partner with the same
+  source, for the vertical display. The conversion stays after dual output
+  is switched off, and Streamlabs Desktop adds partners for new items
+  (including ones added through the API) each time the collection loads.
+  The API returns both copies, while the GUI shows only the horizontal ones.
+  Changing a vertical copy works, but nothing changes on the landscape
+  screen. `SceneItem.display` (and `ISceneItemModel.display`) says which
+  copy an item is: `TDisplayType.HORIZONTAL`, `TDisplayType.VERTICAL`, or
+  `None` in a collection that was never converted. To work with what the
+  GUI shows:
+
+  ```python
+  items = [
+      item for item in await scene.get_items()
+      if item.display != TDisplayType.VERTICAL
+  ]
+  ```
+
+  Folders don't carry `display` (Streamlabs Desktop doesn't send it); their
+  children do. To remove the vertical copies from a collection, use
+  Streamlabs Desktop's Settings > Developer > "Convert to Single Output",
+  which makes a converted copy of the active collection.
 * These methods return `None` when nothing is found or created, so check
   for it: `ScenesService.get_scene`, `SourcesService.get_source`,
   `Scene.get_node`, `Scene.get_folder`, `Scene.get_item`,

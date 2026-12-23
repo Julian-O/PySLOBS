@@ -43,6 +43,7 @@ from .slobs.typedefs import (
     MonitoringType,
     NotificationSubType,
     NotificationType,
+    TDisplayType,
     TSceneNodeType,
 )
 
@@ -89,6 +90,7 @@ __all__ = [
     "SourcesService",
     "StreamingService",
     "SubscriptionPreferences",
+    "TDisplayType",
     "TSceneNodeType",
     "TransitionsService",
     "UNSUBSCRIBED",

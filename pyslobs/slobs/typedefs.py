@@ -101,6 +101,13 @@ class TSceneNodeType(Enum):
     ITEM = "item"
 
 
+class TDisplayType(Enum):
+    # Not in the published API docs. Dual-output collections hold a
+    # "vertical" partner for every item; see the README's "Special cases".
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+
+
 ISceneNodeModel = namedtuple(
     "ISceneNodeModel", "children_ids id parent_id scene_id scene_node_type"
 )
@@ -121,6 +128,7 @@ ISceneItemModel = namedtuple(
         "locked",
         "stream_visible",
         "recording_visible",
+        "display",
     ),
 )
 ISceneItemFolderModel = namedtuple(

@@ -10,6 +10,7 @@ import json
 import warnings
 
 from .typedefs import (
+    TDisplayType,
     TSceneNodeType,
     ITransform,
     IVec2,
@@ -41,6 +42,14 @@ def scenenode_factory(connection, json_dict):
     else:
         assert json_dict["sceneNodeType"] == "folder"
         return sceneitemfolder_factory(connection, json_dict)
+
+
+def _display(json_dict):
+    # Not in the published API docs. Streamlabs Desktop sends it only for
+    # scene items, and leaves it out for collections never converted to
+    # dual output.
+    display = json_dict.get("display")
+    return None if display is None else TDisplayType(display)
 
 
 def _transform(json_transform):
@@ -79,6 +88,7 @@ def sceneitem_factory(connection, json_dict):
         stream_visible=json_dict["streamVisible"],
         transform=_transform(json_dict["transform"]),
         visible=json_dict["visible"],
+        display=_display(json_dict),
     )
 
 
@@ -103,7 +113,9 @@ def scenenode_model_factory(json_dict):
             locked=json_dict["locked"],
             stream_visible=json_dict["streamVisible"],
             recording_visible=json_dict["recordingVisible"],
+            display=_display(json_dict),
         )
+    # Folder models have no display: Streamlabs Desktop doesn't send one.
     return ISceneItemFolderModel(**node_fields, name=json_dict["name"])
 
 
@@ -163,6 +175,8 @@ def sceneitemfolder_factory(connection, json_dict):
         parent_id=json_dict["parentId"],
         scene_id=json_dict["sceneId"],
         scene_node_type=TSceneNodeType(json_dict["sceneNodeType"]),
+        # No display: Streamlabs Desktop doesn't send one for folders
+        # (getExternalNodeModel leaves it out). A folder's children have it.
     )
 
 

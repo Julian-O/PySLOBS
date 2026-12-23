@@ -26,6 +26,11 @@ commit as the change. At release time, "Unreleased" gets the version number.
   returned `{}` instead of `False`, and `get_node_index()` on the first
   node returned `{}` instead of `0`. Code that only tested `if x:` is
   unaffected; code that compared with `{}` must change.
+- Added: `SceneItem.display` and `ISceneItemModel.display`, with the new
+  `TDisplayType` enum. In a collection that has ever had dual output
+  switched on, Streamlabs Desktop keeps a vertical copy of every item, and
+  the API returns both; `display` tells them apart (`None` in collections
+  never converted). See the README's "Special cases".
 - Added: the model and option types that public methods return or take
   are now exported from `pyslobs`, so they no longer have to be imported
   from `pyslobs.slobs.typedefs`: `IAudioSourceModel`, `IFader`,

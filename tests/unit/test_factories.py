@@ -3,7 +3,12 @@ import asyncio
 import pytest
 
 import pyslobs  # noqa: F401  Registers the classes the factories build.
-from pyslobs.slobs.factories import sceneitem_factory, sceneitemfolder_factory
+from pyslobs import TDisplayType
+from pyslobs.slobs.factories import (
+    sceneitem_factory,
+    sceneitemfolder_factory,
+    scenenode_model_factory,
+)
 from pyslobs.slobs.typedefs import IVec2
 
 from fakes import connected, result
@@ -49,3 +54,15 @@ def test_folder_with_a_different_resource_id_fails():
     json_dict = dict(folder_json(), resourceId='SceneItemFolder["other", "f"]')
     with pytest.raises(AssertionError, match="differs from the one PySLOBS builds"):
         sceneitemfolder_factory(None, json_dict)
+
+
+def test_item_display_is_read():
+    # Dual-output collections hold a "vertical" partner for every item.
+    json_dict = dict(scene_item_json(), display="vertical")
+    assert sceneitem_factory(None, json_dict).display == TDisplayType.VERTICAL
+    assert scenenode_model_factory(json_dict).display == TDisplayType.VERTICAL
+
+
+def test_item_display_is_none_when_not_sent():
+    assert sceneitem_factory(None, scene_item_json()).display is None
+    assert scenenode_model_factory(scene_item_json()).display is None

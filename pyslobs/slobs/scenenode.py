@@ -15,6 +15,7 @@ from .factories import (
 from ..apibase import SlobsClass
 from .typedefs import (
     ITransform,
+    TDisplayType,
     TSceneNodeType,
     ISceneItemFolderModel,
     ISceneItemModel,
@@ -287,6 +288,7 @@ class SceneItem(SceneNode):
         stream_visible: bool,
         transform: ITransform,
         visible: bool,
+        display: TDisplayType | None = None,
     ):
         super().__init__(
             connection,
@@ -306,6 +308,15 @@ class SceneItem(SceneNode):
         self._stream_visible = stream_visible
         self._transform = transform
         self._visible = visible
+        self._display = display
+
+    @property
+    def display(self) -> TDisplayType | None:
+        """
+        Which output the item belongs to, in a dual-output collection:
+        HORIZONTAL or VERTICAL. None if the collection was never converted.
+        """
+        return self._display
 
     @property
     def locked(self):
