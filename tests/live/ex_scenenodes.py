@@ -1,8 +1,28 @@
 import asyncio
+import math
 from pathlib import Path
 from pyslobs import ScenesService, SourcesService, ISourceAddOptions, IVec2
 import formatters as pp
 from preservers import TestScene
+
+
+def anchor_point(transform, width, height, origin):
+    """
+    Where a point of an item lies on the canvas. origin is relative to the
+    item: (0, 0) is its top-left corner, (0.5, 0.5) its centre. Assumes no
+    rotation and no crop.
+    """
+    return (
+        transform.position.x + width * transform.scale.x * origin.x,
+        transform.position.y + height * transform.scale.y * origin.y,
+    )
+
+
+def assert_same_point(before, after):
+    assert all(math.isclose(b, a, abs_tol=0.5) for b, a in zip(before, after)), (
+        before,
+        after,
+    )
 
 
 async def dump_active_scene_nodes(conn):
@@ -64,9 +84,12 @@ async def modify_scene_nodes(conn):
         #     print("Tried to use", potential_parameter)
         #     print("After: Subfolder's parent: ", await subfolder.get_parent())
 
+        # Properties are a snapshot of what Streamlabs Desktop sent; reload()
+        # fetches the current values, so the checks test what it did.
         print("Name before:", folder.name)
         await folder.set_name("Test folder renamed")
-        print("Name after:", folder.name)
+        await folder.reload()
+        print("Name after reload:", folder.name)
         assert folder.name == "Test folder renamed"
 
         # This exercises get_folders and get_items
@@ -76,10 +99,26 @@ async def modify_scene_nodes(conn):
             )
         )
 
-        # Exercise scaling
+        # Exercise scaling. set_scale scales around an anchor point (by
+        # default the item's centre) and moves the item so that point stays
+        # still, so the position changes. This is by design (Streamlabs
+        # source, ScalableRectangle.ts), not a Streamlabs bug.
+        pattern = await scene_node.get_source()
+        width, height = pattern.width, pattern.height
+        print("Test pattern size:", width, "x", height)
+        assert width and height, "Source size not known yet."
+        centre = IVec2(0.5, 0.5)
+        top_left = IVec2(0, 0)
+
         print("Before scaling", scene_node.transform)
+        centre_before = anchor_point(scene_node.transform, width, height, centre)
         await scene_node.set_scale(IVec2(0.5, 0.8))
-        print("After scaling - proxy value", scene_node.name, scene_node.transform)
+        await scene_node.reload()
+        print("After scaling - after reload", scene_node.name, scene_node.transform)
+        centre_after = anchor_point(scene_node.transform, width, height, centre)
+        print("Centre before and after:", centre_before, centre_after)
+        assert_same_point(centre_before, centre_after)
+        assert scene_node.transform.scale == IVec2(0.5, 0.8)
         items = await folder.get_items()
         assert len(items) == 1
         refetched_scene_node = items[0]
@@ -88,8 +127,17 @@ async def modify_scene_nodes(conn):
             refetched_scene_node.name,
             refetched_scene_node.transform,
         )
-        # Why does the position change? Checked the data being transmitted and it
-        # appears to be a bug in StreamLabs.
+
+        # Scale back to full size around the top-left corner instead: the
+        # corner stays still, so the position doesn't change.
+        corner_before = anchor_point(scene_node.transform, width, height, top_left)
+        await scene_node.set_scale(IVec2(1, 1), origin=top_left)
+        await scene_node.reload()
+        print("After scaling around the top-left corner", scene_node.transform)
+        corner_after = anchor_point(scene_node.transform, width, height, top_left)
+        print("Top-left corner before and after:", corner_before, corner_after)
+        assert_same_point(corner_before, corner_after)
+        assert scene_node.transform.scale == IVec2(1, 1)
 
         print("Wait a moment for the pattern to appear.")
         await asyncio.sleep(5)
@@ -104,8 +152,9 @@ async def modify_scene_nodes(conn):
         await scene_node.set_settings(
             dict(locked=True, visible=False, stream_visible=False)
         )
+        await scene_node.reload()
         print(
-            "After setting - proxy value",
+            "After setting - after reload",
             scene_node.locked,
             scene_node.visible,
             scene_node.stream_visible,
@@ -113,8 +162,10 @@ async def modify_scene_nodes(conn):
         await asyncio.sleep(15)
 
         print("Pattern should now reappear on screen (not in stream though).")
+        assert scene_node.locked
         assert not scene_node.visible
         await scene_node.set_visibility(visible=True)
+        await scene_node.reload()
         assert scene_node.visible
         assert not scene_node.stream_visible
 
@@ -138,10 +189,10 @@ async def modify_scene_nodes(conn):
         assert refetched_scene_node.id_ == scene_node.id_
         assert refetched_scene_node.node_id == scene_node.node_id
 
-        # Old scene_node was created without a parent, and is not updated
-        # (working as designed)
-        assert not scene_node.parent_id
-        assert refetched_scene_node.parent_id
+        # scene_node was created without a parent, then added to the folder;
+        # its reloads picked that up.
+        assert scene_node.parent_id == folder.id_
+        assert refetched_scene_node.parent_id == folder.id_
 
         assert refetched_scene_node.scene_id == scene_node.scene_id
         assert refetched_scene_node.scene_node_type == scene_node.scene_node_type
