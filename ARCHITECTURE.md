@@ -17,6 +17,11 @@
    - `background_processing()` (= `_receive_and_dispatch`) must be awaited
      by the client. It pumps messages into the hub: replies are keyed by
      message `id`, events by `result.resourceId`.
+   - An error with no `id` (e.g. Streamlabs Desktop's "API server is busy")
+     answers the oldest request not yet answered: Streamlabs Desktop handles
+     requests one at a time, in order. `_unanswered_ids` records ids in the
+     order they go on the wire (under a lock). The matched command raises
+     `BusyError` or `ProtocolError`, and receiving continues.
    - `command()` sends, then waits up to `TIMEOUT` (5 s) for a reply. If the
      reply is a `PROMISE`, it waits for the event that resolves it.
    - `subscribe()` and `unsubscribe()` register callbacks against a

@@ -28,6 +28,16 @@ commit as the change. At release time, "Unreleased" gets the version number.
   `ISceneItemModel`, `ISceneModel`, `ISceneNodeAddOptions`,
   `ISceneNodeModel`, `ISelectionModel`, `ISourceModel`, `IStreamingState`
   and `ITransitionsServiceState`.
+- Fixed: an error from Streamlabs Desktop that names no request, such as
+  "API server is busy. Try again later" (sent while it loads or switches a
+  scene collection), stopped PySLOBS's background processing, after which
+  every command and subscription went silent. Now the command it answers
+  raises an error and the connection keeps working. Connecting while
+  Streamlabs Desktop is busy now raises `BusyError` instead of failing with
+  "Response id mismatch".
+- Added: `BusyError` (a subclass of `ProtocolError`), raised when Streamlabs
+  Desktop refuses a request because it is busy. The request was not carried
+  out and can be tried again.
 - Added: `reload()` on scenes, scene items, folders and sources, which
   refreshes their properties in place.
 - Fixed: if Streamlabs Desktop sent a scene item's position as a list

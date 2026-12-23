@@ -1,5 +1,10 @@
 from .config import ConnectionConfig, config_from_ini_else_stdin, config_from_ini
-from .connection import AuthenticationFailure, ProtocolError, SlobsConnection
+from .connection import (
+    AuthenticationFailure,
+    BusyError,
+    ProtocolError,
+    SlobsConnection,
+)
 from .pubsubhub import SubscriptionPreferences, CLOSED, UNSUBSCRIBED
 from .slobs.audioservice import AudioService
 from .slobs.notificationsservice import NotificationsService
@@ -43,6 +48,7 @@ from .slobs.typedefs import (
 __all__ = [
     "AudioService",
     "AuthenticationFailure",
+    "BusyError",
     "CLOSED",
     "ConnectionConfig",
     "IAudioSourceModel",

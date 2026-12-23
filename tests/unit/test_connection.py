@@ -1,9 +1,12 @@
 import asyncio
+import json
+from unittest.mock import patch
 
 import pytest
 
-from fakes import connected, error, promise, result
-from pyslobs.connection import ProtocolError
+from fakes import busy, connected, error, promise, result
+from pyslobs.config import ConnectionConfig
+from pyslobs.connection import BusyError, ProtocolError, _SlobsWebSocket
 
 
 def test_immediate_result_is_returned():
@@ -84,3 +87,89 @@ def test_closing_during_a_promise_wait_does_not_hang():
                 await asyncio.wait_for(command, timeout=1)
 
     asyncio.run(body())
+
+
+def test_busy_error_fails_the_waiting_command_and_receiving_continues():
+    replies = iter([busy(), result({"ok": 1})])
+
+    async def body():
+        async with connected(lambda method, params: next(replies)) as (
+            connection,
+            _,
+        ):
+            with pytest.raises(BusyError):
+                await connection.command("x", {})
+            # The connection still works.
+            assert await connection.command("x", {}) == {"ok": 1}
+
+    asyncio.run(body())
+
+
+def test_busy_error_fails_the_oldest_waiting_command():
+    # The first command's answer hasn't come yet when the busy error arrives,
+    # so the busy error answers the first command, not the second.
+    replies = iter([[], busy(), result({"ok": 3})])
+
+    async def body():
+        async with connected(lambda method, params: next(replies), timeout=0.5) as (
+            connection,
+            _,
+        ):
+            first = asyncio.create_task(connection.command("first", {}))
+            await asyncio.sleep(0.1)
+            second = asyncio.create_task(connection.command("second", {}))
+            with pytest.raises(BusyError):
+                await first
+            with pytest.raises(TimeoutError):
+                await second
+            assert await connection.command("third", {}) == {"ok": 3}
+
+    asyncio.run(body())
+
+
+def test_other_error_without_id_raises_protocol_error_and_receiving_continues():
+    other = {"id": None, "error": {"code": -32600, "message": "Invalid request"}}
+    replies = iter([other, result({"ok": 1})])
+
+    async def body():
+        async with connected(lambda method, params: next(replies)) as (
+            connection,
+            _,
+        ):
+            with pytest.raises(ProtocolError) as raised:
+                await connection.command("x", {})
+            assert not isinstance(raised.value, BusyError)
+            assert await connection.command("x", {}) == {"ok": 1}
+
+    asyncio.run(body())
+
+
+class FakeRawSocket:
+    """Stands in for the websocket-client socket under _SlobsWebSocket."""
+
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.sent = []
+        self.connected = True
+
+    def send(self, message):
+        self.sent.append(json.loads(message))
+
+    def recv(self):
+        return json.dumps(self.replies.pop(0))
+
+    def close(self):
+        self.connected = False
+
+
+def login_reply():
+    return {"jsonrpc": "2.0", "id": "auth_request", "result": True}
+
+
+def test_login_raises_busy_error_at_once():
+    raw = FakeRawSocket([busy(), login_reply()])
+    with patch("pyslobs.connection.create_connection", lambda *a, **k: raw):
+        with pytest.raises(BusyError):
+            _SlobsWebSocket(ConnectionConfig(token="t"))
+    # No retry: the login was sent once.
+    assert [m["method"] for m in raw.sent] == ["auth"]

@@ -332,4 +332,18 @@ this was reported to Streamlabs with no response.
 * Commands may raise an asyncio.TimeoutError after 5 seconds if a websocket 
   fails (e.g. a network error) between the time the command was sent and a
   reply was received.
+* While Streamlabs Desktop is busy, it refuses every request. It is busy:
+  * while someone drags or resizes an item in its editor with the mouse,
+    from the start of the drag until the mouse button is released (the
+    most common cause), and
+  * while it loads, switches or creates a scene collection, or loads an
+    overlay file.
+
+  The command raises `BusyError` (a subclass of `ProtocolError`). The
+  request was not carried out, so it is safe to try again later. Connecting
+  while Streamlabs Desktop is busy also raises `BusyError`; PySLOBS doesn't
+  retry, so the client decides whether and when to try again. During a scene
+  collection switch, results that arrive later (promises) and subscription
+  events can be lost; a command waiting for one raises
+  `asyncio.TimeoutError`.
 

@@ -107,3 +107,11 @@ async def connected(responder, timeout=1.0):
     finally:
         connection.close()
         await asyncio.wait_for(pump, timeout=1)
+
+
+def busy():
+    """Streamlabs Desktop's "API server is busy" error. It has no id."""
+    return {
+        "id": None,
+        "error": {"code": -32603, "message": "API server is busy. Try again later"},
+    }

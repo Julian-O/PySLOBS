@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import threading
 import time
 from typing import Any
 
@@ -20,6 +21,29 @@ class AuthenticationFailure(Exception):
 
 class ProtocolError(Exception):
     pass
+
+
+class BusyError(ProtocolError):
+    """
+    Streamlabs Desktop refused a request because it was busy, e.g. loading
+    or switching a scene collection. The request was not carried out; it
+    can be tried again later.
+    """
+
+
+# JSON-RPC error code Streamlabs Desktop uses for "API server is busy".
+# (Streamlabs source: app/services/api/tcp-server/tcp-server.ts,
+# onRequestHandler.)
+_BUSY_ERROR_CODE = -32603
+
+
+def _is_busy_error(message) -> bool:
+    error = message.get("error")
+    return (
+        message.get("id") is None
+        and isinstance(error, dict)
+        and error.get("code") == _BUSY_ERROR_CODE
+    )
 
 
 class _SlobsWebSocket:
@@ -109,7 +133,13 @@ class _SlobsWebSocket:
             params=dict(resource="TcpServerService", args=[self.token]),
         )
         response = self.receive_message()
-
+        # While busy, Streamlabs Desktop answers every request, including the
+        # login, with an error that has no id. Retrying is left to the client.
+        if response and _is_busy_error(response):
+            raise BusyError(
+                "Streamlabs Desktop is busy (e.g. an item is being dragged in "
+                "its editor); try connecting again later. %s" % response["error"]
+            )
         if response["id"] != message_id:
             raise ProtocolError("Response id mismatch: %s" % response)
         if "result" not in response or response["result"] is not True:
@@ -176,6 +206,14 @@ class SlobsConnection:
 
         self.hub = PubSubHub()
 
+        # Ids of requests sent but not yet answered, oldest first. Streamlabs
+        # Desktop answers requests one at a time, in the order they arrive.
+        # An error without an id answers the oldest of these. Commands that
+        # time out stay here: their answer may still come, and removing them
+        # would put the matching out of step.
+        self._unanswered_ids: dict[int, None] = {}
+        self._unanswered_lock = threading.Lock()
+
     async def __aenter__(self):
         return self
 
@@ -198,12 +236,60 @@ class SlobsConnection:
                 "SlobsConnection is closed."
             )
         message_id = _message_id_factory.next()
+        websocket = self.websocket
+
+        def send():
+            # Record and send under one lock, so the recorded order is the
+            # order on the wire, even when several commands send at once.
+            with self._unanswered_lock:
+                self._unanswered_ids[message_id] = None
+                try:
+                    websocket.send_message(message_id, method, params)
+                except BaseException:
+                    del self._unanswered_ids[message_id]
+                    raise
+
         loop = asyncio.get_running_loop()
-        await loop.run_in_executor(
-            None,
-            lambda: self.websocket.send_message(message_id, method, params),
-        )
+        await loop.run_in_executor(None, send)
         return message_id
+
+    def _mark_answered(self, message_id) -> None:
+        with self._unanswered_lock:
+            self._unanswered_ids.pop(message_id, None)
+
+    def _take_oldest_unanswered(self):
+        with self._unanswered_lock:
+            if not self._unanswered_ids:
+                return None
+            oldest = next(iter(self._unanswered_ids))
+            del self._unanswered_ids[oldest]
+            return oldest
+
+    async def _dispatch_error_without_id(self, message) -> None:
+        """
+        An error with no id answers the oldest unanswered request (see
+        _unanswered_ids): fail that request, and keep receiving.
+        """
+        if _is_busy_error(message):
+            error = BusyError(
+                "Streamlabs Desktop is busy (e.g. loading a scene collection); "
+                "the request was not carried out. Try again later. %s"
+                % message["error"]
+            )
+        else:
+            error = ProtocolError(message["error"])
+        message_id = self._take_oldest_unanswered()
+        if message_id is None:
+            self.logger.error(
+                "Error from Streamlabs Desktop for no request: %r", message
+            )
+            return
+        self.logger.warning(
+            "Error from Streamlabs Desktop, matched to request %s: %r",
+            message_id,
+            message,
+        )
+        await self.hub.publish(key=message_id, message=error)
 
     async def _receive_message(self):
         """
@@ -230,7 +316,12 @@ class SlobsConnection:
                         if "id" in message and message["id"] is not None:
                             # This is a response to an explicit request.
                             key = message["id"]
+                            self._mark_answered(key)
                             await self.hub.publish(key=key, message=message)
+                        elif "error" in message:
+                            # An error that doesn't say which request it
+                            # answers, e.g. "API server is busy".
+                            await self._dispatch_error_without_id(message)
                         elif "result" in message:
                             # This is a response to a subscription, or the
                             # outcome of a promise.
@@ -307,6 +398,11 @@ class SlobsConnection:
 
     async def _command_accept_result_of_promise(self, _, response, queue):
         try:
+            if isinstance(response, Exception):
+                # Already turned into an error, e.g. a BusyError.
+                await queue.put(response)
+                return
+
             if "error" in response:
                 await queue.put(ProtocolError(response["error"]))
                 return
