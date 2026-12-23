@@ -2,6 +2,7 @@ from .config import ConnectionConfig, config_from_ini_else_stdin, config_from_in
 from .connection import (
     AuthenticationFailure,
     BusyError,
+    ConnectionClosedError,
     ProtocolError,
     SlobsConnection,
 )
@@ -50,6 +51,7 @@ __all__ = [
     "AuthenticationFailure",
     "BusyError",
     "CLOSED",
+    "ConnectionClosedError",
     "ConnectionConfig",
     "IAudioSourceModel",
     "ICrop",

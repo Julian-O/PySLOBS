@@ -6,7 +6,12 @@ import pytest
 
 from fakes import busy, connected, error, promise, result
 from pyslobs.config import ConnectionConfig
-from pyslobs.connection import BusyError, ProtocolError, _SlobsWebSocket
+from pyslobs.connection import (
+    BusyError,
+    ConnectionClosedError,
+    ProtocolError,
+    _SlobsWebSocket,
+)
 
 
 def test_immediate_result_is_returned():
@@ -74,17 +79,60 @@ def test_promise_that_never_arrives_times_out_and_unsubscribes():
     asyncio.run(body())
 
 
-def test_closing_during_a_promise_wait_does_not_hang():
+def test_closing_during_a_promise_wait_fails_at_once():
     async def body():
         async with connected(
-            lambda method, params: promise("p1", deliver=False), timeout=0.5
+            lambda method, params: promise("p1", deliver=False), timeout=5
         ) as (connection, _):
             command = asyncio.create_task(connection.command("x", {}))
             await asyncio.sleep(0.1)
             connection.close()
-            # It waits for the full TIMEOUT rather than failing at once.
-            with pytest.raises(TimeoutError):
+            # Well within TIMEOUT.
+            with pytest.raises(ConnectionClosedError):
                 await asyncio.wait_for(command, timeout=1)
+
+    asyncio.run(body())
+
+
+def test_closing_while_waiting_for_a_reply_fails_at_once():
+    async def body():
+        async with connected(lambda method, params: [], timeout=5) as (
+            connection,
+            _,
+        ):
+            command = asyncio.create_task(connection.command("x", {}))
+            await asyncio.sleep(0.1)
+            connection.close()
+            with pytest.raises(ConnectionClosedError):
+                await asyncio.wait_for(command, timeout=1)
+
+    asyncio.run(body())
+
+
+def test_losing_the_connection_fails_a_waiting_command_at_once():
+    async def body():
+        async with connected(lambda method, params: [], timeout=5) as (
+            connection,
+            fake,
+        ):
+            command = asyncio.create_task(connection.command("x", {}))
+            await asyncio.sleep(0.1)
+            fake.close()  # The socket dies; nobody called connection.close().
+            with pytest.raises(ConnectionClosedError):
+                await asyncio.wait_for(command, timeout=1)
+
+    asyncio.run(body())
+
+
+def test_sending_after_close_raises_connection_closed_error():
+    async def body():
+        async with connected(lambda method, params: result(None)) as (
+            connection,
+            _,
+        ):
+            connection.close()
+            with pytest.raises(ConnectionClosedError):
+                await connection.command("x", {})
 
     asyncio.run(body())
 

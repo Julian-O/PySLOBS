@@ -60,8 +60,10 @@
 
 ## Shutdown
 `SlobsConnection.close()` closes the socket. `background_processing` then
-notices and cleans up (closes the hub, notifying `CLOSED` subscribers).
-Calling a method after that raises `ProtocolError`.
+notices and cleans up (closes the hub, notifying `CLOSED` subscribers). The
+same happens when the connection is lost. Commands subscribe with
+`notify_on_close`, so a command still waiting raises `ConnectionClosedError`
+at once. Calling a method after that raises `ConnectionClosedError` too.
 
 ## Tests ("exercises")
 Streamlabs Desktop's behaviour depends on the app version, the hardware and the

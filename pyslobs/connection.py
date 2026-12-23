@@ -12,7 +12,7 @@ from websocket import (
 )
 
 from .config import ConnectionConfig, config_from_ini
-from .pubsubhub import PubSubHub, SubscriptionPreferences
+from .pubsubhub import CLOSED, PubSubHub, SubscriptionPreferences
 
 
 class AuthenticationFailure(Exception):
@@ -29,6 +29,22 @@ class BusyError(ProtocolError):
     or switching a scene collection. The request was not carried out; it
     can be tried again later.
     """
+
+
+class ConnectionClosedError(ProtocolError):
+    """
+    The connection to Streamlabs Desktop is closed or was lost. Nothing more
+    will work on this connection; the client can connect again.
+    """
+
+
+# Notify command callbacks when the connection closes, so a waiting command
+# fails at once instead of waiting for TIMEOUT.
+_NOTIFY_ON_CLOSE = SubscriptionPreferences(notify_on_close=True)
+
+
+def _closed_error():
+    return ConnectionClosedError("Connection closed while waiting for a reply.")
 
 
 # JSON-RPC error code Streamlabs Desktop uses for "API server is busy".
@@ -231,7 +247,7 @@ class SlobsConnection:
         Returns the message_id used.
         """
         if not self.is_alive():
-            raise ProtocolError(
+            raise ConnectionClosedError(
                 # Unexpected? Check the debug log for what triggered the closure.
                 "SlobsConnection is closed."
             )
@@ -381,7 +397,13 @@ class SlobsConnection:
                 self.logger.exception("command.callback has failed!")
 
         assert asyncio.iscoroutinefunction(callback)
-        await self.hub.subscribe(key=message_id, callback_coroutine=callback)
+        if not self.hub:
+            raise ConnectionClosedError("Connection already closed.")
+        await self.hub.subscribe(
+            key=message_id,
+            callback_coroutine=callback,
+            subscription_preferences=_NOTIFY_ON_CLOSE,
+        )
         try:
             # Only wait for TIMEOUT seconds, else raise TimeoutError
             response = await asyncio.wait_for(
@@ -398,6 +420,10 @@ class SlobsConnection:
 
     async def _command_accept_result_of_promise(self, _, response, queue):
         try:
+            if response is CLOSED:
+                await queue.put(_closed_error())
+                return
+
             if isinstance(response, Exception):
                 # Already turned into an error, e.g. a BusyError.
                 await queue.put(response)
@@ -429,7 +455,12 @@ class SlobsConnection:
                             "_command_accept_result_of_promise.callback has failed!"
                         )
 
-                await self.hub.subscribe(key, callback)
+                if not self.hub:
+                    await queue.put(_closed_error())
+                    return
+                await self.hub.subscribe(
+                    key, callback, subscription_preferences=_NOTIFY_ON_CLOSE
+                )
                 try:
                     response = await asyncio.wait_for(
                         response_as_event_queue.get(), timeout=self.TIMEOUT
@@ -445,6 +476,8 @@ class SlobsConnection:
 
     async def _command_accept_event_as_response(self, _, response, queue) -> None:
         try:
+            if response is CLOSED:
+                response = _closed_error()
             await queue.put(response)
         except Exception:
             self.logger.exception("_command_accept_event_as_response has failed!")
@@ -474,7 +507,7 @@ class SlobsConnection:
             raise ProtocolError("Badly formed subscription response: %s" % response)
 
         if not self.hub:
-            raise ProtocolError("Connection already closed.")
+            raise ConnectionClosedError("Connection already closed.")
         await self.hub.subscribe(
             key=resource_id,
             callback_coroutine=callback_coroutine,
@@ -490,7 +523,7 @@ class SlobsConnection:
         """
 
         if not self.hub:
-            raise ProtocolError("Connection already closed.")
+            raise ConnectionClosedError("Connection already closed.")
         await self.hub.unsubscribe(
             key=resource_id, callback_coroutine=callback_coroutine
         )

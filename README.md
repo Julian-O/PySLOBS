@@ -329,9 +329,18 @@ this was reported to Streamlabs with no response.
      * `nodeId`s - which are often, unexpectedly, None
 * When a source is added, the `source_updated` callback may also be triggered
   an arbitrary number of times.
-* Commands may raise an asyncio.TimeoutError after 5 seconds if a websocket 
-  fails (e.g. a network error) between the time the command was sent and a
-  reply was received.
+* If the connection closes or is lost (e.g. a network error) while a command
+  waits for its reply, the command raises `ConnectionClosedError` (a subclass
+  of `ProtocolError`) at once. Commands sent after that raise it too. Nothing
+  more will work on that connection; connect again.
+* A command raises `asyncio.TimeoutError` if no reply arrives within
+  `SlobsConnection.TIMEOUT` seconds (default 5). This can happen if
+  Streamlabs Desktop is slow (e.g. with hundreds of scenes; raise
+  `TIMEOUT` on the connection), if a result is lost during a scene
+  collection switch, or if the network fails without the connection
+  noticing. The request may or may not have been carried out. Catch
+  `asyncio.TimeoutError` rather than `TimeoutError`: on Python 3.10
+  they are different classes.
 * While Streamlabs Desktop is busy, it refuses every request. It is busy:
   * while someone drags or resizes an item in its editor with the mouse,
     from the start of the drag until the mouse button is released (the

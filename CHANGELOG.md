@@ -35,6 +35,13 @@ commit as the change. At release time, "Unreleased" gets the version number.
   raises an error and the connection keeps working. Connecting while
   Streamlabs Desktop is busy now raises `BusyError` instead of failing with
   "Response id mismatch".
+- Fixed: a command waiting for its reply when the connection was closed
+  or lost waited the full `TIMEOUT` and raised a misleading `TimeoutError`.
+  It now raises `ConnectionClosedError` at once.
+- Added: `ConnectionClosedError` (a subclass of `ProtocolError`), raised
+  when the connection is closed or lost: by commands waiting at the time,
+  and by any command, `subscribe` or `unsubscribe` after it. These used to
+  raise plain `ProtocolError`.
 - Added: `BusyError` (a subclass of `ProtocolError`), raised when Streamlabs
   Desktop refuses a request because it is busy. The request was not carried
   out and can be tried again.
