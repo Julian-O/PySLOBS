@@ -48,6 +48,40 @@ def test_resolved_promise_returns_its_data():
 
 
 @pytest.mark.parametrize(
+    "value",
+    [None, False, 0, "", []],
+    ids=["null", "false", "zero", "empty string", "empty list"],
+)
+def test_a_falsy_result_is_returned_unchanged(value):
+    async def body():
+        async with connected(lambda method, params: result(value)) as (
+            connection,
+            _,
+        ):
+            return await connection.command("x", {})
+
+    returned = asyncio.run(body())
+    assert type(returned) is type(value)
+    assert returned == value
+
+
+def test_subscribing_with_a_null_reply_raises_protocol_error():
+    async def body():
+        async with connected(lambda method, params: result(None)) as (
+            connection,
+            _,
+        ):
+
+            async def callback(key, value):
+                pass
+
+            with pytest.raises(ProtocolError):
+                await connection.subscribe("x", {}, callback)
+
+    asyncio.run(body())
+
+
+@pytest.mark.parametrize(
     "data, expected",
     [
         ({"error": "Error: boom", "stack": "..."}, "Error: boom"),

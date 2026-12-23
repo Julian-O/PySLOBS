@@ -19,6 +19,13 @@ commit as the change. At release time, "Unreleased" gets the version number.
   `ISceneItemFolderModel`, matching the Streamlabs API. Before, they
   returned live objects; the scene's had no resource id, so calling its
   methods always failed. To refresh an object, use `reload()`.
+- **Changed (existing clients may need to change):** replies of `null`,
+  `false`, `0`, `""` and `[]` now reach the caller as Streamlabs Desktop
+  sent them (`None`, `False`, `0`, `""`, `[]`). Before, all of them came
+  back as `{}`, so, for example, `has_parent()` and `can_add_source()`
+  returned `{}` instead of `False`, and `get_node_index()` on the first
+  node returned `{}` instead of `0`. Code that only tested `if x:` is
+  unaffected; code that compared with `{}` must change.
 - Added: the model and option types that public methods return or take
   are now exported from `pyslobs`, so they no longer have to be imported
   from `pyslobs.slobs.typedefs`: `IAudioSourceModel`, `IFader`,

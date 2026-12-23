@@ -100,3 +100,14 @@ def test_folder_get_model_returns_folder_model():
     )
     assert isinstance(model, ISceneItemFolderModel)
     assert model.name == "Folder"
+
+
+def test_get_node_index_of_the_first_node_returns_zero():
+    async def body():
+        async with connected(lambda method, params: result(0)) as (connection, _):
+            item = sceneitem_factory(connection, scene_item_json())
+            return await item.get_node_index()
+
+    index = asyncio.run(body())
+    assert type(index) is int
+    assert index == 0

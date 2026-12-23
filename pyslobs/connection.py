@@ -437,7 +437,7 @@ class SlobsConnection:
                 await queue.put(ProtocolError("No result found: %s" % response))
                 return
 
-            result = response["result"] or {}
+            result = response["result"]
 
             if isinstance(result, dict) and result.get("emitter", "NA") == "PROMISE":
                 # Server is informing that the result may be some time.
@@ -499,7 +499,7 @@ class SlobsConnection:
         # Command may be unnecessary if there is already a subscription, but we don't
         # know the resource_id here until we ask.
         response = await self.command(method, params)
-        if response.get("_type") != "SUBSCRIPTION":
+        if not isinstance(response, dict) or response.get("_type") != "SUBSCRIPTION":
             raise ProtocolError("Badly formed subscription response: %s" % response)
         try:
             resource_id = response["resourceId"]
