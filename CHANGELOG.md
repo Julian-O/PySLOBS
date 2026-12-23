@@ -38,6 +38,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
 - Added: `BusyError` (a subclass of `ProtocolError`), raised when Streamlabs
   Desktop refuses a request because it is busy. The request was not carried
   out and can be tried again.
+- Changed: the type is now optional in `NotificationsService.get_all`,
+  `get_read` and `get_unread`. Without one, they return notifications of
+  every type, as the Streamlabs API documents.
 - Added: `reload()` on scenes, scene items, folders and sources, which
   refreshes their properties in place.
 - Fixed: if Streamlabs Desktop sent a scene item's position as a list

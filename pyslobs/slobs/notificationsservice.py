@@ -50,9 +50,14 @@ class NotificationsService(SlobsService):
         )
         self._check_empty(response)
 
-    async def get_all(self, type_: NotificationType):
+    @staticmethod
+    def _type_args(type_: NotificationType | None) -> list:
+        # No type: send no argument, and Streamlabs Desktop returns them all.
+        return [] if type_ is None else [type_.value]
+
+    async def get_all(self, type_: NotificationType | None = None):
         response = await self._connection.command(
-            "getAll", self._prepared_params([type_.value])
+            "getAll", self._prepared_params(self._type_args(type_))
         )
         return [self._inotification_model_factory(subitem) for subitem in response]
 
@@ -62,9 +67,12 @@ class NotificationsService(SlobsService):
         )
         return self._inotification_model_factory(response)
 
-    async def get_read(self, type_: NotificationType):
+    async def get_read(self, type_: NotificationType | None = None):
+        # The published API declares the type required, but its documentation
+        # says to omit it to get all notifications, and Streamlabs Desktop
+        # does so.
         response = await self._connection.command(
-            "getRead", self._prepared_params([type_.value])
+            "getRead", self._prepared_params(self._type_args(type_))
         )
         return [self._inotification_model_factory(subitem) for subitem in response]
 
@@ -76,9 +84,12 @@ class NotificationsService(SlobsService):
             enabled=response["enabled"], play_sound=response["playSound"]
         )
 
-    async def get_unread(self, type_: NotificationType):
+    async def get_unread(self, type_: NotificationType | None = None):
+        # The published API declares the type required, but its documentation
+        # says to omit it to get all notifications, and Streamlabs Desktop
+        # does so.
         response = await self._connection.command(
-            "getUnread", self._prepared_params([type_.value])
+            "getUnread", self._prepared_params(self._type_args(type_))
         )
         return [self._inotification_model_factory(subitem) for subitem in response]
 
