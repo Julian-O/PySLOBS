@@ -1,4 +1,4 @@
-from pyslobs import MonitoringType, TSceneNodeType
+from pyslobs import ISceneItemModel, MonitoringType, TSceneNodeType
 
 
 def str_emonitoringtype(emt):
@@ -36,9 +36,7 @@ def str_inotificationsettings(settings):
     return (
         "Notification Settings: "
         + ("enabled" if settings.enabled else "disabled")
-        + " sound"
-        if settings.play_sound
-        else "no-sound"
+        + (" sound" if settings.play_sound else " no-sound")
     )
 
 
@@ -73,7 +71,7 @@ def str_notificationmodel_multiline(model, indent):
         + f" date: {model.date}"
         + f" lifetime: {model.lifetime}"
         + ("\n" + indent + "|    ")
-        + (f"action: {model.action}" if model.code else "no-action")
+        + (f"action: {model.action}" if model.action else "no-action")
         + (f" code: {model.code}" if model.code else " no-code")
         + (f" data: {model.data}" if model.data else " no-data")
         + (" show-time" if model.show_time else "")
@@ -137,6 +135,11 @@ async def str_scene_multiline(
     )
 
 
+def str_display(display):
+    # Only items carry a display, and only in dual-output collections.
+    return "" if display is None else " Display: " + display.name
+
+
 def str_node(node):
     return (
         node.__class__.__name__
@@ -148,6 +151,39 @@ def str_node(node):
         + (" Parent-Id: " + node.parent_id)
         + (" Scene-Id: " + node.scene_id)
         + (" Source-Id: " + str(node.source_id))
+        + (
+            str_display(node.display)
+            if node.scene_node_type == TSceneNodeType.ITEM
+            else ""
+        )
+    )
+
+
+def str_scenenodemodel(model):
+    is_item = isinstance(model, ISceneItemModel)
+    return (
+        model.__class__.__name__
+        + ":"
+        + (" " + repr(model.name))
+        + (" (" + model.scene_node_type.name + ")")
+        + (" Id: " + model.id)
+        + (" Parent-Id: " + str(model.parent_id))
+        + (" Scene-Id: " + model.scene_id)
+        + ((" Source-Id: " + model.source_id) if is_item else "")
+        + (str_display(model.display) if is_item else "")
+    )
+
+
+def str_scenemodel_multiline(model, indent):
+    return (
+        indent
+        + "+- Scene model:"
+        + (" " + repr(model.name))
+        + (" Id: " + model.id)
+        + "".join(
+            "\n" + indent + "|     +- " + str_scenenodemodel(node)
+            for node in model.nodes
+        )
     )
 
 
@@ -157,10 +193,10 @@ async def str_nodeitem(nodeitem, indent, extended=False):
         visibility_line = (
             indent
             + "     | "
-            + ("locked " if nodeitem.locked else "unlocked")
+            + ("locked " if nodeitem.locked else "unlocked ")
             + ("stream-invisible " if not nodeitem.stream_visible else "")
             + ("rec-invisible " if not nodeitem.recording_visible else "")
-            + ("rec-invisible " if not nodeitem.visible else "")
+            + ("invisible " if not nodeitem.visible else "")
             + "\n"
         )
 

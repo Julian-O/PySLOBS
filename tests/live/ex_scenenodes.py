@@ -8,8 +8,12 @@ from preservers import TestScene
 async def dump_active_scene_nodes(conn):
     scenes_service = ScenesService(conn)
     active_scene = await scenes_service.active_scene()
-    for node in await active_scene.get_nodes():
+    nodes = await active_scene.get_nodes()
+    for node in nodes:
         print(await pp.str_node_tree_multiline(node, indent="", extended=True))
+    if nodes:
+        print("First node, as a model (plain data)")
+        print(pp.str_scenenodemodel(await nodes[0].get_model()))
 
 
 async def modify_scene_nodes(conn):

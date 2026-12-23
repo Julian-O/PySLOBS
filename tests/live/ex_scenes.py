@@ -14,6 +14,9 @@ async def show_active_scene(conn):
     active_scene_2 = await ss.get_scene(active_scene.id)
     print(await pp.str_scene_multiline(active_scene_2, ""))
     print("------------")
+    print("Same Scene, as a model (plain data)")
+    print(pp.str_scenemodel_multiline(await active_scene.get_model(), ""))
+    print("------------")
     active_scene_id_3 = await ss.active_scene_id()
     assert active_scene.id == active_scene_id_3
     assert active_scene_2.id == active_scene_id_3
