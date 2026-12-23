@@ -105,6 +105,28 @@ ISceneNodeModel = namedtuple(
     "ISceneNodeModel", "children_ids id parent_id scene_id scene_node_type"
 )
 
+# In the Streamlabs source these extend ISceneNodeModel. Namedtuples can't
+# inherit fields, so each repeats ISceneNodeModel's fields and adds its own;
+# isinstance(model, ISceneNodeModel) is False.
+ISceneItemModel = namedtuple(
+    "ISceneItemModel",
+    ISceneNodeModel._fields
+    + (
+        "scene_item_id",
+        "source_id",
+        "name",
+        "resource_id",
+        "transform",
+        "visible",
+        "locked",
+        "stream_visible",
+        "recording_visible",
+    ),
+)
+ISceneItemFolderModel = namedtuple(
+    "ISceneItemFolderModel", ISceneNodeModel._fields + ("name",)
+)
+
 ISceneNodeAddOptions = namedtuple("ISceneNodeAddOptions", "id source_add_options")
 
 ISourceAddOptions = namedtuple("ISourceAddOptions", "channel is_temporary")

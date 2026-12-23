@@ -9,7 +9,15 @@ number of SlobsService and SlobsClasses so it has been grouped together.
 import json
 import warnings
 
-from .typedefs import TSceneNodeType, ITransform, IVec2, ICrop
+from .typedefs import (
+    TSceneNodeType,
+    ITransform,
+    IVec2,
+    ICrop,
+    ISceneItemFolderModel,
+    ISceneItemModel,
+    ISceneModel,
+)
 
 CLASSES = {}
 
@@ -35,17 +43,25 @@ def scenenode_factory(connection, json_dict):
         return sceneitemfolder_factory(connection, json_dict)
 
 
-def sceneitem_factory(connection, json_dict):
+def _transform(json_transform):
     # We see an inconsistency in the API here.
     # Sometimes the position is a list [x, y] and sometimes a dict(x=_, y=_)
-    if isinstance(json_dict["transform"]["position"], list):
-        transform_position = IVec2(
-            x=json_dict["transform"]["position"][0],
-            y=json_dict["transform"]["position"][1],
+    if isinstance(json_transform["position"], list):
+        position = IVec2(
+            x=json_transform["position"][0],
+            y=json_transform["position"][1],
         )
     else:
-        transform_position = IVec2(**json_dict["transform"]["position"])
+        position = IVec2(**json_transform["position"])
+    return ITransform(
+        crop=ICrop(**json_transform["crop"]),
+        position=position,
+        rotation=json_transform["rotation"],
+        scale=IVec2(**json_transform["scale"]),
+    )
 
+
+def sceneitem_factory(connection, json_dict):
     return CLASSES["SceneItem"](
         connection=connection,
         resource_id=json_dict["resourceId"],
@@ -61,13 +77,42 @@ def sceneitem_factory(connection, json_dict):
         recording_visible=json_dict["recordingVisible"],
         scene_item_id=json_dict["sceneItemId"],
         stream_visible=json_dict["streamVisible"],
-        transform=ITransform(
-            crop=ICrop(**json_dict["transform"]["crop"]),
-            position=transform_position,
-            rotation=json_dict["transform"]["rotation"],
-            scale=IVec2(**json_dict["transform"]["scale"]),
-        ),
+        transform=_transform(json_dict["transform"]),
         visible=json_dict["visible"],
+    )
+
+
+def scenenode_model_factory(json_dict):
+    """Plain data for a scene node: an ISceneItemModel or ISceneItemFolderModel."""
+    node_fields = dict(
+        children_ids=json_dict.get("childrenIds"),
+        id=json_dict["id"],
+        parent_id=json_dict.get("parentId"),
+        scene_id=json_dict["sceneId"],
+        scene_node_type=TSceneNodeType(json_dict["sceneNodeType"]),
+    )
+    if node_fields["scene_node_type"] == TSceneNodeType.ITEM:
+        return ISceneItemModel(
+            **node_fields,
+            scene_item_id=json_dict["sceneItemId"],
+            source_id=json_dict["sourceId"],
+            name=json_dict["name"],
+            resource_id=json_dict["resourceId"],
+            transform=_transform(json_dict["transform"]),
+            visible=json_dict["visible"],
+            locked=json_dict["locked"],
+            stream_visible=json_dict["streamVisible"],
+            recording_visible=json_dict["recordingVisible"],
+        )
+    return ISceneItemFolderModel(**node_fields, name=json_dict["name"])
+
+
+def scene_model_factory(json_dict):
+    """Plain data for a scene: an ISceneModel."""
+    return ISceneModel(
+        id=json_dict["id"],
+        name=json_dict["name"],
+        nodes=[scenenode_model_factory(node) for node in json_dict["nodes"]],
     )
 
 
@@ -151,11 +196,7 @@ def scene_factory(connection, json_dict):
         # Names are sometimes missing. Fill in an empty name.
         name=json_dict.get("name", ""),
         id=json_dict["id"],
-        nodes=[
-            # Having trouble with these nodes not being gettable. Not sure why.
-            scenenode_factory(connection, node)
-            for node in json_dict["nodes"]
-        ],
+        nodes=[scenenode_factory(connection, node) for node in json_dict["nodes"]],
     )
 
 

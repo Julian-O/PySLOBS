@@ -1,8 +1,18 @@
 import asyncio
 
 from fakes import connected, result
-from models import scene_item_json
-from pyslobs.slobs.factories import scene_factory
+from models import folder_json, scene_item_json
+from pyslobs import (
+    ISceneItemFolderModel,
+    ISceneItemModel,
+    ISceneModel,
+    IVec2,
+)
+from pyslobs.slobs.factories import (
+    scene_factory,
+    sceneitem_factory,
+    sceneitemfolder_factory,
+)
 from pyslobs.slobs.scenenode import SceneItem
 
 
@@ -29,3 +39,64 @@ def test_add_file_returns_the_new_node():
     assert params["args"] == ["C:/clip.mp4", None]
     assert isinstance(node, SceneItem)
     assert node.name == "clip.mp4"
+
+
+def get_model_reply(call, reply):
+    """Run call(connection) against a fake that answers with reply."""
+
+    async def body():
+        async with connected(lambda method, params: result(reply)) as (
+            connection,
+            fake,
+        ):
+            model = await call(connection)
+            [(method, _)] = fake.sent
+            assert method == "getModel"
+            return model
+
+    return asyncio.run(body())
+
+
+def a_scene(connection):
+    return scene_factory(
+        connection,
+        {"resourceId": 'Scene["scene1"]', "id": "scene1", "name": "Scene", "nodes": []},
+    )
+
+
+def test_scene_get_model_returns_plain_data():
+    # Streamlabs Desktop's Scene.getModel reply has no resourceId.
+    reply = {
+        "id": "scene1",
+        "name": "Scene",
+        "nodes": [scene_item_json(name="Item"), folder_json(name="Folder")],
+    }
+    model = get_model_reply(lambda c: a_scene(c).get_model(), reply)
+    assert isinstance(model, ISceneModel)
+    assert (model.id, model.name) == ("scene1", "Scene")
+    item, folder = model.nodes
+    assert isinstance(item, ISceneItemModel)
+    assert item.name == "Item"
+    assert item.transform.position == IVec2(0, 0)
+    assert isinstance(folder, ISceneItemFolderModel)
+    assert folder.name == "Folder"
+    assert folder.children_ids == []
+
+
+def test_item_get_model_returns_item_model():
+    item_json = scene_item_json(name="Item")
+    model = get_model_reply(
+        lambda c: sceneitem_factory(c, item_json).get_model(), item_json
+    )
+    assert isinstance(model, ISceneItemModel)
+    assert model.scene_item_id == "item1"
+    assert model.children_ids is None
+
+
+def test_folder_get_model_returns_folder_model():
+    model = get_model_reply(
+        lambda c: sceneitemfolder_factory(c, folder_json()).get_model(),
+        folder_json(name="Folder"),
+    )
+    assert isinstance(model, ISceneItemFolderModel)
+    assert model.name == "Folder"

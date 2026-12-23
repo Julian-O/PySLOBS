@@ -4,6 +4,7 @@ from typing import Any, TYPE_CHECKING
 
 from .factories import (
     scenenode_factory,
+    scenenode_model_factory,
     sceneitem_factory,
     sceneitemfolder_factory,
     scene_factory,
@@ -12,7 +13,14 @@ from .factories import (
     register,
 )
 from ..apibase import SlobsClass
-from .typedefs import ITransform, TSceneNodeType, ISceneNodeModel, IVec2
+from .typedefs import (
+    ITransform,
+    TSceneNodeType,
+    ISceneItemFolderModel,
+    ISceneItemModel,
+    ISceneNodeModel,
+    IVec2,
+)
 
 if TYPE_CHECKING:
     from .selection import Selection
@@ -85,9 +93,9 @@ class SceneNode(SlobsClass):
         )
         return response
 
-    async def get_model(self):  # -> ISceneNodeModel:
+    async def get_model(self) -> ISceneItemModel | ISceneItemFolderModel:
         response = await self._connection.command("getModel", self._prepared_params())
-        return scenenode_factory(self._connection, response)
+        return scenenode_model_factory(response)
 
     async def get_next_item(self):  # -> ISceneItem:
         response = await self._connection.command(

@@ -15,11 +15,12 @@ from .factories import (
     scenenode_factory,
     sceneitem_factory,
     sceneitemfolder_factory,
+    scene_model_factory,
     selection_factory,
     source_factory,
     register,
 )
-from .typedefs import ISceneNodeAddOptions, TSourceType
+from .typedefs import ISceneModel, ISceneNodeAddOptions, TSourceType
 
 
 class Scene(SlobsClass):
@@ -131,9 +132,9 @@ class Scene(SlobsClass):
         response = await self._connection.command("getItems", self._prepared_params())
         return [sceneitem_factory(self._connection, subitem) for subitem in response]
 
-    async def get_model(self):
+    async def get_model(self) -> ISceneModel:
         response = await self._connection.command("getModel", self._prepared_params())
-        return scene_factory(self._connection, response)
+        return scene_model_factory(response)
 
     async def get_nested_items(self):  # -> Source
         response = await self._connection.command(

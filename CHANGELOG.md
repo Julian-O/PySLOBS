@@ -13,6 +13,14 @@ commit as the change. At release time, "Unreleased" gets the version number.
   Code that read a property after changing it must call `reload()` first.
   Before, some methods updated the cache and others didn't, and
   `set_scale` stored a wrong position.
+- **Changed (existing clients may need to change):** `Scene.get_model()`
+  now returns an `ISceneModel` (plain data: `id`, `name`, `nodes`), and
+  `SceneNode.get_model()` returns an `ISceneItemModel` or
+  `ISceneItemFolderModel`, matching the Streamlabs API. Before, they
+  returned live objects; the scene's had no resource id, so calling its
+  methods always failed. To refresh an object, use `reload()`.
+- Added: `ISceneModel`, `ISceneNodeModel`, `ISceneItemModel` and
+  `ISceneItemFolderModel` are exported from `pyslobs`.
 - Added: `reload()` on scenes, scene items, folders and sources, which
   refreshes their properties in place.
 - Fixed: if Streamlabs Desktop sent a scene item's position as a list
