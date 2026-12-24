@@ -11,7 +11,7 @@ All of the SlobsServices and Slobs classes have been defined.
 
 All of the Events and Properties have been defined.
 
-All 268 commands that can be called on Classes and Services have been implemented.
+All 265 commands that can be called on Classes and Services have been implemented.
 However, they have not all been tested.
 
 ### Testing
