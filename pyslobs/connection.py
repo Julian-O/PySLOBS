@@ -266,8 +266,7 @@ class SlobsConnection:
                     del self._unanswered_ids[message_id]
                     raise
 
-        loop = asyncio.get_running_loop()
-        await loop.run_in_executor(None, send)
+        await asyncio.to_thread(send)
         return message_id
 
     def _mark_answered(self, message_id) -> None:
@@ -313,8 +312,7 @@ class SlobsConnection:
         Wait for received message (in separate thread).
         """
         if self.websocket:
-            loop = asyncio.get_running_loop()
-            return await loop.run_in_executor(None, self.websocket.receive_message)
+            return await asyncio.to_thread(self.websocket.receive_message)
         return None
 
     async def _receive_and_dispatch(self):
