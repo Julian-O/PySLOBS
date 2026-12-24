@@ -161,6 +161,54 @@ async def manipulate_selected(conn) -> None:
         await sts.set_settings(dict(locked=False, recordingVisible=True))
 
 
+async def manipulate_scene_selection(conn) -> None:
+    """
+    Read-write: acts on items through a Selection made from a temporary
+    scene. The scene is never made active, so nothing changes on stream, and
+    it is deleted at the end, with the source made for it.
+
+    Checks that actions apply to the ids the Selection holds after chaining:
+    before bug 10 was fixed, they applied to the ids it was first made with.
+    """
+    sos = SourcesService(conn)
+    path = Path(__file__).parent / "testpattern.jpg"
+
+    async with TestScene(conn) as scene:
+        source = await sos.create_source(
+            "test pattern 3", "image_source", {"file": str(path)}, options=None
+        )
+        try:
+            first = await scene.add_source(source_id=source.source_id, options=None)
+            second = await scene.add_source(source_id=source.source_id, options=None)
+
+            sel = await scene.get_selection([first.id_])
+            sel = await sel.add([second.id_])
+
+            await sel.set_visibility(False)
+            await sel.rotate(45)
+            await sel.set_settings(dict(locked=True))
+
+            for item in (first, second):
+                await item.reload()
+                print(
+                    f"{item.id_}: visible {item.visible},"
+                    f" rotation {item.transform.rotation}, locked {item.locked}"
+                )
+                assert not item.visible
+                assert item.transform.rotation == 45
+                assert item.locked
+
+            sel = await sel.deselect([second.id_])
+            await sel.set_settings(dict(locked=False))
+            await first.reload()
+            await second.reload()
+            assert not first.locked, "first was still selected"
+            assert second.locked, "second had been deselected"
+            print("Actions through a scene Selection apply to its current ids.")
+        finally:
+            await sos.remove_source(source.source_id)
+
+
 async def select_in_active_scene(conn) -> None:
     """
     UI-affecting: changes what is selected in the editor, in the active scene,
@@ -199,14 +247,23 @@ async def select_in_active_scene(conn) -> None:
             assert (a in ids) == expect_a, (step, "a", ids)
             assert (b in ids) == expect_b, (step, "b", ids)
 
-        await check("select([a])", await sts.select([a]), True, False)
-        await check("add([b])", await sts.add([b]), True, True)
-        await check("deselect([a])", await sts.deselect([a]), False, True)
-        await check("invert()", await sts.invert(), True, False)
-        returned = await sts.reset()
-        ids = await returned.get_ids()
+        # The chaining style the docstrings recommend: always use the result.
+        s = sts
+        s = await s.select([a])
+        await check("select([a])", s, True, False)
+        s = await s.add([b])
+        await check("add([b])", s, True, True)
+        s = await s.deselect([a])
+        await check("deselect([a])", s, False, True)
+        s = await s.invert()
+        await check("invert()", s, True, False)
+        s = await s.reset()
+        ids = await s.get_ids()
         print(f"After reset(): {len(ids)} id(s) selected: {ids}")
         assert not ids
+        s = await s.select_all()
+        await check("select_all()", s, True, True)
+        assert s is sts, "SelectionService's methods return the service"
     finally:
         await sts.select(saved_ids)
         restored = await sts.get_ids()
@@ -221,10 +278,11 @@ async def scene_selection_steps(conn) -> None:
     changes nothing in the app. Checked below: the editor's selection is the
     same before and after.
 
-    Checks get_selection with several ids, and that add() returns a new
+    Checks get_selection with several ids, that add() returns a new
     Selection holding the new ids (bug 10: Streamlabs Desktop rebuilds a
     selection from its resource id on every call, so the change must be
-    carried by the returned object).
+    carried by the returned object), the whole select/add/deselect/invert/
+    reset/select_all chain, and the read methods.
     """
     sts = SelectionService(conn)
     ss = ScenesService(conn)
@@ -264,6 +322,51 @@ async def scene_selection_steps(conn) -> None:
     assert a in after_ids and b in after_ids, after_ids
     assert await sel.get_ids() == first_ids, "The original selection changed"
 
+    # The whole chain, in the style the docstrings recommend.
+    async def ids_of(step, s):
+        ids = await s.get_ids()
+        print(f"After {step}: {len(ids)} id(s)")
+        return ids
+
+    s = await scene.get_selection([a])
+    s = await s.select([b])
+    ids = await ids_of("select([b])", s)
+    assert b in ids and a not in ids, ids
+    s = await s.add([a])
+    ids = await ids_of("add([a])", s)
+    assert a in ids and b in ids, ids
+    s = await s.deselect([a])
+    ids = await ids_of("deselect([a])", s)
+    assert a not in ids and b in ids, ids
+    s = await s.invert()
+    ids = await ids_of("invert()", s)
+    # b may come back through its folder (selecting a folder selects its
+    # contents), so only a is checked.
+    assert a in ids, ids
+    s = await s.reset()
+    ids = await ids_of("reset()", s)
+    assert not ids, ids
+    s = await s.select_all()
+    ids = await ids_of("select_all()", s)
+    assert a in ids and b in ids, ids
+
+    # Read methods, on the select_all() result.
+    model = await s.get_model()
+    assert set(model.selected_ids) == set(ids), model
+    assert await s.get_size() == len(ids)
+    assert await s.is_selected(a)
+    item_ids = [item.id_ for item in await s.get_items()]
+    assert a in item_ids and b in item_ids, item_ids
+    assert (await s.get_scene()).source_id == scene.source_id
+    assert await s.scene_id() == scene.source_id
+    assert await s.get_last_selected_id() in ids
+    assert await s.get_inverted_ids() == []
+    clone = await s.clone()
+    assert set(await clone.get_ids()) == set(ids)
+    print("Read methods on a Selection: get_model, get_size, is_selected,")
+    print("get_items, get_scene, scene_id, get_last_selected_id,")
+    print("get_inverted_ids and clone all agree.")
+
     editor_ids_after = await sts.get_ids()
     assert set(editor_ids_after) == set(editor_ids_before), (
         "The editor's selection changed",
@@ -285,6 +388,7 @@ async def exercise_selection_ui(conn):
 async def exercise_selection_rw(conn):
     await direct_selection(conn)
     await manipulate_selected(conn)
+    await manipulate_scene_selection(conn)
 
 
 if __name__ == "__main__":
