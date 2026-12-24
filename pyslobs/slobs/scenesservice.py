@@ -36,6 +36,7 @@ class ScenesService(SlobsService):
         return scene_factory(self._connection, response)
 
     async def get_scene(self, scene_id: str) -> Scene | None:
+        """Return the scene with this id, or None if there is none."""
         response = await self._connection.command(
             "getScene", self._prepared_params([scene_id])
         )

@@ -60,6 +60,11 @@ class Scene(SlobsClass):
         return self._id
 
     async def add_file(self, path, folder_id: str | None = None) -> SceneNode | None:
+        """
+        Add a file, or a folder of files, to this scene and return the new
+        node, or None if nothing was added, e.g. for a file type Streamlabs
+        Desktop doesn't support. A path that doesn't exist raises ProtocolError.
+        """
         response = await self._connection.command(
             "addFile", self._prepared_params([str(path), folder_id])
         )
@@ -68,6 +73,11 @@ class Scene(SlobsClass):
     async def add_source(
         self, source_id: str, options: ISceneNodeAddOptions | None = None
     ) -> SceneItem | None:
+        """
+        Add the source to this scene and return the new item, or None if
+        Streamlabs Desktop sends nothing back. A source that doesn't exist, or
+        can't be added here (e.g. a scene into itself), raises ProtocolError.
+        """
         options_dict = {}
         if options:
             if options.id is not None:
@@ -99,6 +109,10 @@ class Scene(SlobsClass):
     async def create_and_add_source(
         self, name: str, type_: TSourceType, settings: dict[Any, Any] | None = None
     ) -> SceneItem | None:
+        """
+        Create a source, add it to this scene and return the new item, or None
+        if Streamlabs Desktop sends nothing back.
+        """
         response = await self._connection.command(
             "createAndAddSource", self._prepared_params([name, type_, settings])
         )
@@ -111,6 +125,7 @@ class Scene(SlobsClass):
         return sceneitemfolder_factory(self._connection, response)
 
     async def get_folder(self, scene_folder_id: str) -> SceneItemFolder | None:
+        """Return this scene's folder with this id, or None if there is none."""
         response = await self._connection.command(
             "getFolder", self._prepared_params([scene_folder_id])
         )
@@ -125,6 +140,7 @@ class Scene(SlobsClass):
         ]
 
     async def get_item(self, scene_item_id: str) -> SceneItem | None:
+        """Return this scene's item with this id, or None if there is none."""
         response = await self._connection.command(
             "getItem", self._prepared_params([scene_item_id])
         )
@@ -157,12 +173,14 @@ class Scene(SlobsClass):
         return [source_factory(self._connection, source) for source in response]
 
     async def get_node(self, scene_node_id) -> SceneNode | None:
+        """Return this scene's node with this id, or None if there is none."""
         response = await self._connection.command(
             "getNode", self._prepared_params([scene_node_id])
         )
         return scenenode_factory(self._connection, response) if response else None
 
     async def get_node_by_name(self, name: str) -> SceneNode | None:
+        """Return this scene's first node with this name, or None if there is none."""
         response = await self._connection.command(
             "getNodeByName", self._prepared_params([name])
         )

@@ -54,6 +54,7 @@ class SourcesService(SlobsService):
         ]
 
     async def get_source(self, source_id: str) -> Source | None:
+        """Return the source with this id, or None if there is none."""
         response = await self._connection.command(
             "getSource", self._prepared_params([source_id])
         )

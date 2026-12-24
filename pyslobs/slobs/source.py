@@ -135,6 +135,14 @@ class Source(SlobsClass):
         return response
 
     async def refresh(self) -> None:
+        """
+        Reload a browser source's page.
+
+        Works only on browser sources. On any other source, Streamlabs
+        Desktop fails with an Internal Server Error, raised as ProtocolError:
+        it presses the source's "refresh" button, which only browser sources
+        have.
+        """
         response = await self._connection.command("refresh", self._prepared_params())
         self._check_empty(response)
 
