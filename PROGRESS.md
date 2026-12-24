@@ -59,8 +59,17 @@ The exercises are divided into four categories:
    
  ### Progress Chart
  
- This unwieldy chart is colour-coded to show progress towards getting every
- Service, Class, Property, Event and Method available on the API covered 
- by the exercise code.
- 
- ![Progress Chart](progress_chart.png)
+ [`COVERAGE.md`](COVERAGE.md) shows which of the API's methods and events
+ the exercises call, and in which kind of exercise. It is generated, so
+ don't edit it by hand. To update it:
+
+   1. Run exercises with `--record-coverage` on the command line, e.g.
+      `python ex_all.py --record-coverage` in `tests/live`. Each run adds
+      what it called to `tests/live/coverage.json` (not committed), so
+      separate runs build up. Delete that file to start again.
+   2. Run `python tests/live/make_coverage.py`. It needs no Streamlabs
+      Desktop: it reads the methods from the PySLOBS source and the calls
+      from `coverage.json`, and writes `COVERAGE.md`.
+
+ Properties aren't covered: reading one sends no request, so the recorder
+ can't see it.

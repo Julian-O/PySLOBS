@@ -325,6 +325,10 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   ids, because Streamlabs Desktop rebuilds a selection from its id on every
   call. `SelectionService`'s versions return the service itself. Always use
   the result, which works for both: `sel = await sel.add(ids)`.
+* `PerformanceService.get_model()` returns `None` for any value Streamlabs
+  Desktop doesn't send. Bandwidth and dropped frames, for example, can be
+  missing while nothing is streaming. Streamlabs Desktop's own display shows
+  those as 0.
 * `NotificationsService.push` doesn't accept an `action`, though the API
   docs list one: Streamlabs Desktop drops it from notifications pushed
   through the API, because clicking the notification would run it. Passing

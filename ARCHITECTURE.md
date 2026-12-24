@@ -75,6 +75,12 @@ Live exercises are in `tests/live/`.
 - `preservers.py`: async context managers that create temporary resources
   or restore state afterwards (`TestScene`, `StudioModeDisabled`, …).
 - `formatters.py`: pretty-printers for the exercise output.
+- `coverage_recorder.py` and `make_coverage.py`: with `--record-coverage`,
+  `runexercise.py` records each request's class, method and kind of
+  exercise into `coverage.json`; `make_coverage.py` turns that into
+  `COVERAGE.md`. The kind comes from the nearest function on the call stack
+  named `exercise_*_ro`, `_ui`, `_rw` or `_destructive`, so exercise group
+  functions must keep those suffixes.
 - `test_stress.py` and `test_networkfailures.py`: unittest-style, but they
   still need a live app.
 
