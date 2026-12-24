@@ -5,6 +5,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
 
 ## Unreleased (will be 3.0.0)
 
+- **Changed (existing clients may need to change):** `Scene.get_item`'s
+  parameter is renamed from `scene_folder_id` to `scene_item_id`, since it
+  takes a scene item's id. Only calls that pass it by name are affected.
 - **Changed (existing clients may need to change):** `SceneNode.node_id`
   (and so `SceneItem.node_id` and `SceneItemFolder.node_id`) is removed.
   It was always `None`, because Streamlabs Desktop never sends it. Use

@@ -125,9 +125,9 @@ class Scene(SlobsClass):
             sceneitemfolder_factory(self._connection, subitem) for subitem in response
         ]
 
-    async def get_item(self, scene_folder_id: str) -> SceneItem | None:
+    async def get_item(self, scene_item_id: str) -> SceneItem | None:
         response = await self._connection.command(
-            "getItem", self._prepared_params([scene_folder_id])
+            "getItem", self._prepared_params([scene_item_id])
         )
         return sceneitem_factory(self._connection, response) if response else None
 

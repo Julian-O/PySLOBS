@@ -16,6 +16,32 @@ from pyslobs.slobs.factories import (
 from pyslobs.slobs.scenenode import SceneItem
 
 
+def test_get_item_takes_a_scene_item_id():
+    # The parameter was misnamed scene_folder_id (copied from get_folder).
+    async def body():
+        async with connected(lambda method, params: result(scene_item_json())) as (
+            connection,
+            fake,
+        ):
+            scene = scene_factory(
+                connection,
+                {
+                    "resourceId": 'Scene["scene1"]',
+                    "id": "scene1",
+                    "name": "Scene",
+                    "nodes": [],
+                },
+            )
+            item = await scene.get_item(scene_item_id="item1")
+            [(method, params)] = fake.sent
+            return item, method, params
+
+    item, method, params = asyncio.run(body())
+    assert method == "getItem"
+    assert params["args"] == ["item1"]
+    assert isinstance(item, SceneItem)
+
+
 def test_add_file_returns_the_new_node():
     async def body():
         async with connected(
