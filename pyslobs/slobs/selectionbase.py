@@ -35,13 +35,18 @@ def _marshall_partial_transform(transform: dict) -> dict:
 
 
 class SelectionBase:
+    # add, select, deselect, reset and invert end in "return this" in
+    # Streamlabs Desktop, so they return self. Building an object from the
+    # reply instead would break SelectionService: its reply's resource id,
+    # "Selection[]", names a new empty selection with no scene.
+
     async def scene_id(self) -> str:
         response = await self._connection.command("sceneId", self._prepared_params())
         return response
 
-    async def add(self, ids: list[str]):  # -> Selection
-        response = await self._connection.command("add", self._prepared_params([ids]))
-        return selection_factory(self._connection, response)
+    async def add(self, ids: list[str]) -> SelectionBase:
+        await self._connection.command("add", self._prepared_params([ids]))
+        return self
 
     async def center_on_screen(self) -> None:
         response = await self._connection.command(
@@ -64,11 +69,9 @@ class SelectionBase:
         )
         self._check_empty(response)
 
-    async def deselect(self, ids: list[str]):  # -> Selection:
-        response = await self._connection.command(
-            "deselect", self._prepared_params([ids])
-        )
-        return selection_factory(self._connection, response)
+    async def deselect(self, ids: list[str]) -> SelectionBase:
+        await self._connection.command("deselect", self._prepared_params([ids]))
+        return self
 
     async def fit_to_screen(self) -> None:
         response = await self._connection.command(
@@ -169,9 +172,9 @@ class SelectionBase:
         )
         return [sceneitem_factory(self._connection, subitem) for subitem in response]
 
-    async def invert(self) -> Selection:
-        response = await self._connection.command("invert", self._prepared_params())
-        return selection_factory(self._connection, response)
+    async def invert(self) -> SelectionBase:
+        await self._connection.command("invert", self._prepared_params())
+        return self
 
     async def is_scene_folder(self) -> bool:
         response = await self._connection.command(
@@ -213,9 +216,9 @@ class SelectionBase:
         response = await self._connection.command("remove", self._prepared_params([]))
         self._check_empty(response)
 
-    async def reset(self) -> Selection:
-        response = await self._connection.command("reset", self._prepared_params([]))
-        return selection_factory(self._connection, response)
+    async def reset(self) -> SelectionBase:
+        await self._connection.command("reset", self._prepared_params([]))
+        return self
 
     async def reset_transform(self) -> None:
         response = await self._connection.command(
@@ -245,11 +248,9 @@ class SelectionBase:
         )
         self._check_empty(response)
 
-    async def select(self, ids: list[ids]) -> Selection:
-        response = await self._connection.command(
-            "select", self._prepared_params([ids])
-        )
-        return selection_factory(self._connection, response)
+    async def select(self, ids: list[ids]) -> SelectionBase:
+        await self._connection.command("select", self._prepared_params([ids]))
+        return self
 
     async def select_all(self) -> None:
         response = await self._connection.command(

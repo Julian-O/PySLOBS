@@ -1,6 +1,13 @@
 import asyncio
 from pathlib import Path
-from pyslobs import SelectionService, ScenesService, SourcesService, IVec2, ITransform
+from pyslobs import (
+    SelectionService,
+    ScenesService,
+    SourcesService,
+    IVec2,
+    ITransform,
+    TDisplayType,
+)
 
 # import formatters as pp
 from preservers import TestScene
@@ -59,8 +66,9 @@ async def direct_selection(conn) -> None:
         assert (await sts.get_size()) == 5
 
         # Deselect two.
-        await sts.deselect([first.id_, last.id_])
-        selected_ids = await sts.get_ids()
+        returned = await sts.deselect([first.id_, last.id_])
+        assert returned is sts
+        selected_ids = await returned.get_ids()
         assert first.id_ not in selected_ids
         assert middle.id_ in selected_ids
         assert last.id_ not in selected_ids
@@ -70,15 +78,17 @@ async def direct_selection(conn) -> None:
         assert not await sts.is_selected(last.id_)
 
         # Invert the selection.
-        await sts.invert()
-        selected_ids = await sts.get_ids()
+        returned = await sts.invert()
+        assert returned is sts
+        selected_ids = await returned.get_ids()
         assert first.id_ in selected_ids
         assert middle.id_ not in selected_ids
         assert last.id_ in selected_ids
 
         # Select one more.
-        await sts.add([middle.id_])
-        selected_ids = await sts.get_ids()
+        returned = await sts.add([middle.id_])
+        assert returned is sts
+        selected_ids = await returned.get_ids()
         assert first.id_ in selected_ids
         assert middle.id_ in selected_ids
         assert last.id_ in selected_ids
@@ -86,10 +96,11 @@ async def direct_selection(conn) -> None:
         # Inspect via get_model
         model = await sts.get_model()
         assert model.last_selected_id == middle.id_
-        assert set(model.selected_ids) == set([first.id_, middle.id_, last.id_])
+        assert set(model.selected_ids) == {first.id_, middle.id_, last.id_}
         # Select only one
-        await sts.select([middle.id_])
-        selected_ids = await sts.get_ids()
+        returned = await sts.select([middle.id_])
+        assert returned is sts
+        selected_ids = await returned.get_ids()
         assert first.id_ not in selected_ids
         assert middle.id_ in selected_ids
         assert last.id_ not in selected_ids
@@ -98,8 +109,9 @@ async def direct_selection(conn) -> None:
         assert len(scene_items) == 1
         assert scene_items[0].id_ == middle.id_
 
-        await sts.reset()
-        scene_items = await sts.get_items()
+        returned = await sts.reset()
+        assert returned is sts
+        scene_items = await returned.get_items()
         assert not scene_items
 
 
@@ -149,8 +161,65 @@ async def manipulate_selected(conn) -> None:
         await sts.set_settings(dict(locked=False, recordingVisible=True))
 
 
+async def select_in_active_scene(conn) -> None:
+    """
+    UI-affecting: changes what is selected in the editor, in the active scene,
+    then restores the original selection. Changes nothing else, and doesn't
+    switch scenes.
+    """
+    sts = SelectionService(conn)
+    ss = ScenesService(conn)
+
+    scene = await ss.active_scene()
+    # Dual-output collections hold a vertical copy of every item; use the
+    # ones the editor shows. Only top-level items: selecting a folder selects
+    # everything inside it, so invert() would re-select a deselected item
+    # through its folder.
+    items = [
+        item
+        for item in await scene.get_items()
+        if item.display != TDisplayType.VERTICAL and not item.parent_id
+    ]
+    if len(items) < 2:
+        print(
+            f"Scene {scene.name!r} has fewer than 2 top-level items;"
+            " nothing to select."
+        )
+        return
+    a, b = items[0].id_, items[1].id_
+    print(f"Selecting in scene {scene.name!r}: {items[0].name!r} and {items[1].name!r}")
+
+    saved_ids = await sts.get_ids()
+    print(f"Saved the current selection ({len(saved_ids)} id(s)).")
+    try:
+
+        async def check(step, returned, expect_a, expect_b):
+            ids = await returned.get_ids()
+            print(f"After {step}: {len(ids)} id(s) selected: {ids}")
+            assert (a in ids) == expect_a, (step, "a", ids)
+            assert (b in ids) == expect_b, (step, "b", ids)
+
+        await check("select([a])", await sts.select([a]), True, False)
+        await check("add([b])", await sts.add([b]), True, True)
+        await check("deselect([a])", await sts.deselect([a]), False, True)
+        await check("invert()", await sts.invert(), True, False)
+        returned = await sts.reset()
+        ids = await returned.get_ids()
+        print(f"After reset(): {len(ids)} id(s) selected: {ids}")
+        assert not ids
+    finally:
+        await sts.select(saved_ids)
+        restored = await sts.get_ids()
+        print(f"Restored the selection ({len(restored)} id(s)).")
+        assert set(restored) == set(saved_ids), (saved_ids, restored)
+
+
 async def exercise_selection_ro(conn):
     await display_status(conn)
+
+
+async def exercise_selection_ui(conn):
+    await select_in_active_scene(conn)
 
 
 async def exercise_selection_rw(conn):
@@ -164,4 +233,4 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.DEBUG)
     from tests.live.runexercise import run_exercise
 
-    run_exercise(exercise_selection_rw)
+    run_exercise(exercise_selection_ro)

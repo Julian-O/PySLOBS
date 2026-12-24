@@ -47,6 +47,10 @@ commit as the change. At release time, "Unreleased" gets the version number.
   `ISceneItemModel`, `ISceneModel`, `ISceneNodeAddOptions`,
   `ISceneNodeModel`, `ISelectionModel`, `ISourceModel`, `IStreamingState`
   and `ITransitionsServiceState`.
+- Fixed: `SelectionService.add`, `select`, `deselect`, `reset` and
+  `invert` returned a selection that no longer referred to the app's
+  selection (an empty one with no scene). They now return the
+  `SelectionService` itself.
 - Fixed: PySLOBS used `asyncio.iscoroutinefunction`, which is deprecated
   in Python 3.14 (a `DeprecationWarning` on every subscription and event)
   and due to be removed in 3.16.

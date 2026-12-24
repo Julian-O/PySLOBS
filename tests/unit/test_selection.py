@@ -7,6 +7,7 @@ from pyslobs import ICrop, IVec2
 from models import scene_item_json
 from pyslobs.slobs.factories import scene_factory
 from pyslobs.slobs.selection import Selection
+from pyslobs.slobs.selectionservice import SelectionService
 from pyslobs.slobs.scenenode import SceneItem
 
 RESOURCE_ID = 'Selection["abc"]'
@@ -61,6 +62,49 @@ def test_vectors_are_sent_as_x_y_dicts(call, expected):
 )
 def test_set_transform_sends_dicts(transform, expected):
     assert sent_args(lambda s: s.set_transform(transform)) == [expected]
+
+
+@pytest.mark.parametrize(
+    "make, resource",
+    [
+        (SelectionService, "SelectionService"),
+        (lambda connection: Selection(connection, RESOURCE_ID), RESOURCE_ID),
+    ],
+)
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda s: s.add(["a"]),
+        lambda s: s.select(["a"]),
+        lambda s: s.deselect(["a"]),
+        lambda s: s.reset(),
+        lambda s: s.invert(),
+    ],
+)
+def test_selecting_methods_return_the_object_called(make, resource, call):
+    # Streamlabs Desktop returns "this". For SelectionService the reply's
+    # resource id is "Selection[]", which names a new empty selection with no
+    # scene, so building an object from the reply broke it (bug 11).
+    helper_reply = {
+        "_type": "HELPER",
+        "resourceId": "Selection[]",
+        "lastSelectedId": "a",
+        "selectedIds": ["a"],
+    }
+
+    async def body():
+        async with connected(
+            lambda method, params: result(["a"] if method == "getIds" else helper_reply)
+        ) as (connection, fake):
+            selection = make(connection)
+            returned = await call(selection)
+            await returned.get_ids()
+            sent = [params["resource"] for _, params in fake.sent]
+            return selection, returned, sent
+
+    selection, returned, resources = asyncio.run(body())
+    assert returned is selection
+    assert resources == [resource, resource]
 
 
 def test_get_last_selected_returns_the_node():

@@ -9,6 +9,7 @@ import asyncio
 from pyslobs import NotificationsService, SourcesService
 
 from ex_notifications import exercise_notifications_services_ui
+from ex_selection import exercise_selection_ui
 import formatters as pp
 
 
@@ -50,6 +51,7 @@ async def exercise_all_ui(conn, delay=3):
     await show_add_showcase_dialog(conn, delay)
     await show_source_properties_dialog(conn, delay)
     await exercise_notifications_services_ui(conn)
+    await exercise_selection_ui(conn)
 
 
 if __name__ == "__main__":
