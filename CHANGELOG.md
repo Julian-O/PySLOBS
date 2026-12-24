@@ -5,6 +5,10 @@ commit as the change. At release time, "Unreleased" gets the version number.
 
 ## Unreleased (will be 3.0.0)
 
+- **Changed (existing clients may need to change):** `SceneNode.node_id`
+  (and so `SceneItem.node_id` and `SceneItemFolder.node_id`) is removed.
+  It was always `None`, because Streamlabs Desktop never sends it. Use
+  `id_`.
 - **Changed (existing clients may need to change):** the properties of
   scenes, scene items, folders and sources are now strictly a snapshot of
   what Streamlabs Desktop sent when the object was fetched or reloaded.

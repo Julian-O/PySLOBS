@@ -36,7 +36,6 @@ class SceneNode(SlobsClass):
         resource_id: str,
         source_id: str,
         id_: str,
-        node_id: str,
         parent_id: str,
         scene_id: str,
         scene_node_type: TSceneNodeType,
@@ -44,7 +43,6 @@ class SceneNode(SlobsClass):
         super().__init__(connection, resource_id=resource_id, source_id=source_id)
 
         self._id = id_
-        self._node_id = node_id
         self._parent_id = parent_id
         self._scene_id = scene_id
         self._scene_node_type = scene_node_type
@@ -56,9 +54,10 @@ class SceneNode(SlobsClass):
     def id_(self):
         return self._id
 
-    @property
-    def node_id(self):
-        return self._node_id
+    # No node_id: the published API docs list nodeId, but Streamlabs Desktop
+    # never sends it (its node model has only id, sceneId, sceneNodeType and
+    # parentId; nodeId is just the server-side constructor's name for the
+    # id). PySLOBS 2.x exposed it, always None; 3.0 removed it. Use id_.
 
     @property
     def parent_id(self):
@@ -194,7 +193,6 @@ class SceneItemFolder(SceneNode):
         resource_id: str,
         source_id: str,
         id_: str,
-        node_id: str,
         parent_id: str,
         scene_id: str,
         scene_node_type: TSceneNodeType,
@@ -205,7 +203,6 @@ class SceneItemFolder(SceneNode):
             resource_id,
             source_id,
             id_,
-            node_id,
             parent_id,
             scene_id,
             scene_node_type,
@@ -277,7 +274,6 @@ class SceneItem(SceneNode):
         resource_id: str,
         source_id: str,
         id_: str,
-        node_id: str,
         parent_id: str,
         scene_id: str,
         scene_node_type: TSceneNodeType,
@@ -295,7 +291,6 @@ class SceneItem(SceneNode):
             resource_id,
             source_id,
             id_,
-            node_id,
             parent_id,
             scene_id,
             scene_node_type,

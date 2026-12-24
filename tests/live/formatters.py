@@ -147,7 +147,6 @@ def str_node(node):
         + (" " + node.name)
         + (" (" + node.scene_node_type.name + ")")
         + (" Id: " + node.id_)
-        + (" Node-Id: " + str(node.node_id))
         + (" Parent-Id: " + node.parent_id)
         + (" Scene-Id: " + node.scene_id)
         + (" Source-Id: " + str(node.source_id))

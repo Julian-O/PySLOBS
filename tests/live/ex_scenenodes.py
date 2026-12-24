@@ -74,7 +74,6 @@ async def modify_scene_nodes(conn):
         # for potential_parameter in (
         #     folder.id_,
         #     folder.resource_id,
-        #     folder.node_id,
         #     await folder.get_node_index(),
         #     folder.scene_id,
         #     folder.source_id,
@@ -187,7 +186,6 @@ async def modify_scene_nodes(conn):
         assert refetched_scene_node.resource_id == scene_node.resource_id
         assert refetched_scene_node.source_id == scene_node.source_id
         assert refetched_scene_node.id_ == scene_node.id_
-        assert refetched_scene_node.node_id == scene_node.node_id
 
         # scene_node was created without a parent, then added to the folder;
         # its reloads picked that up.

@@ -75,8 +75,6 @@ def sceneitem_factory(connection, json_dict):
         resource_id=json_dict["resourceId"],
         source_id=json_dict["sourceId"],
         id_=json_dict["id"],
-        # Spec says nodeId should be present, but found it wasn't.
-        node_id=json_dict.get("nodeId", None),
         parent_id=json_dict["parentId"],
         scene_id=json_dict["sceneId"],
         scene_node_type=TSceneNodeType(json_dict["sceneNodeType"]),
@@ -168,8 +166,6 @@ def sceneitemfolder_factory(connection, json_dict):
         source_id=json_dict.get("sourceId"),
         id_=json_dict["id"],
         name=json_dict["name"],
-        # Spec says nodeId should be present, but found it wasn't.
-        node_id=json_dict.get("nodeId", None),
         parent_id=json_dict["parentId"],
         scene_id=json_dict["sceneId"],
         scene_node_type=TSceneNodeType(json_dict["sceneNodeType"]),

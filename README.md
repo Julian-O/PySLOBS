@@ -318,13 +318,13 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   other source it raises an Internal Server Error.
 * `get_scenes()` and `fetch_scene_collections_schema()` are rate-limited by Streamlabs Desktop,
   to about 2 calls per second.
-* `SceneItem` has two methods, `placeAfter` and `placeBefore` that take
-  `nodeId`s. (Compare that to `Selection`'s equivalent methods that take
-  `sceneNodeId`s.) It isn't clear whether to pass:
-     * `id`s - which sometimes work and sometimes raises an Internal Server
-       Error (Index not found in Scene). The cause of this remains unknown.
-     * `sceneItemId`s - which appear to be identical to `id`s, or
-     * `nodeId`s - which are often, unexpectedly, None
+* `SceneItem.place_after`/`place_before` and `Selection`'s versions take the
+  other node's `id_` (for scene items, the same value as `scene_item_id`).
+  They sometimes raise an Internal Server Error ("Index not found in Scene");
+  the cause is unknown.
+* Scene nodes have no `node_id`. The Streamlabs API docs list `nodeId` on
+  scene nodes, but Streamlabs Desktop never sends it, so it was always
+  `None`. PySLOBS 3.0 removed it; use `id_`.
 * `source_updated` fires whenever a source's settings,
   name or mute state change, and whenever OBS reports a new size or
   audio/video flags. Adding a new source may trigger several events as it loads.

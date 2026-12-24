@@ -59,6 +59,12 @@ def test_folder_with_a_different_resource_id_fails():
         sceneitemfolder_factory(None, json_dict)
 
 
+def test_scene_nodes_have_no_node_id():
+    # Streamlabs Desktop never sends nodeId, so node_id was always None.
+    assert not hasattr(sceneitem_factory(None, scene_item_json()), "node_id")
+    assert not hasattr(sceneitemfolder_factory(None, folder_json()), "node_id")
+
+
 def test_item_display_is_read():
     # Dual-output collections hold a "vertical" partner for every item.
     json_dict = dict(scene_item_json(), display="vertical")
