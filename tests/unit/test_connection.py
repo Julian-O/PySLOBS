@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 import warnings
 from unittest.mock import patch
 
@@ -235,6 +236,59 @@ def test_other_error_without_id_raises_protocol_error_and_receiving_continues():
                 await connection.command("x", {})
             assert not isinstance(raised.value, BusyError)
             assert await connection.command("x", {}) == {"ok": 1}
+
+    asyncio.run(body())
+
+
+def test_a_reply_that_arrives_before_the_command_listens_is_delivered():
+    # command() sends first and subscribes for the reply afterwards. Here the
+    # reply is received while the send is still returning; the hub must keep
+    # it until the command subscribes.
+    async def body():
+        async with connected(lambda method, params: result({"ok": 1})) as (
+            connection,
+            fake,
+        ):
+            queue_reply = fake.send_message
+
+            def send_then_return_late(*args):
+                queue_reply(*args)
+                time.sleep(0.2)
+
+            fake.send_message = send_then_return_late
+            assert await connection.command("x", {}) == {"ok": 1}
+
+    asyncio.run(body())
+
+
+def test_a_cancelled_command_does_not_break_the_next_ones():
+    # As when Ctrl-C cancels a command that is waiting for its reply.
+    replies = iter([[], result({"ok": 2}), []])
+
+    async def body():
+        async with connected(lambda method, params: next(replies)) as (
+            connection,
+            fake,
+        ):
+            first = asyncio.create_task(connection.command("first", {}))
+            await asyncio.sleep(0.1)
+            (first_id,) = connection._unanswered_ids
+            first.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first
+            assert not connection.hub.has_subscribers(first_id)
+
+            # Its reply arrives late, and is ignored.
+            fake._incoming.put({"id": first_id, "result": {"ok": 1}})
+            assert await connection.command("second", {}) == {"ok": 2}
+
+            # A busy error now answers the command waiting for it, not the
+            # cancelled one.
+            third = asyncio.create_task(connection.command("third", {}))
+            await asyncio.sleep(0.1)
+            fake._incoming.put(busy())
+            with pytest.raises(BusyError):
+                await third
 
     asyncio.run(body())
 
