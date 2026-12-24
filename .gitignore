@@ -17,3 +17,4 @@ progress.xlsx
 venv
 /open_topics.md
 /streamlabs_reports.md
+/tests/live/coverage.json
