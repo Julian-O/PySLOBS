@@ -1,7 +1,6 @@
 ## Progress
 
-This project has now been released. However, the API is very large, and some
-parts remain untested.
+The API is very large, and some parts remain untested.
 
 ### Core Infrastructure
 
