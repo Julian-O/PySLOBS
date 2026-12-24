@@ -72,6 +72,16 @@ class SourcesService(SlobsService):
         return [source_factory(self._connection, subitem) for subitem in response]
 
     async def remove_source(self, id_: str) -> None:
+        """
+        Remove a source.
+
+        Remove the scene items that use it first. Streamlabs Desktop removes
+        a source even while scene items still use it, unlike its API for
+        platform apps, which refuses. The items are left pointing at nothing:
+        the API then fails on anything that reads their scene, including
+        removing it, and selecting the scene in Streamlabs Desktop can freeze
+        it until restarted.
+        """
         response = await self._connection.command(
             "removeSource", self._prepared_params([id_])
         )

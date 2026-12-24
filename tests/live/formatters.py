@@ -90,12 +90,16 @@ def str_notificationmodels_multiline(notifications, indent):
 
 
 def str_iperformancestate(state):
-    return "CPU: %d%%, Bandwidth: %d, %d fps, %d dropped frames (%d%%)" % (
-        state.cpu,
-        state.bandwidth,
-        state.frame_rate,
-        state.number_dropped_frames,
-        state.percentage_dropped_frames,
+    def number(value):
+        # Any value can be None: no reading (see PerformanceService.get_model).
+        return "-" if value is None else "%d" % value
+
+    return "CPU: %s%%, Bandwidth: %s, %s fps, %s dropped frames (%s%%)" % (
+        number(state.cpu),
+        number(state.bandwidth),
+        number(state.frame_rate),
+        number(state.number_dropped_frames),
+        number(state.percentage_dropped_frames),
     )
 
 
