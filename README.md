@@ -320,6 +320,11 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   `origin`: by default the item's centre, `IVec2(0.5, 0.5)`; `IVec2(0, 0)` is
   the top-left corner. The item moves to keep that point still, so its
   position changes too; call `reload()` to see the new one.
+* `Selection.add`, `select`, `deselect`, `reset`, `invert` and `select_all`
+  return a **new** `Selection` holding the new ids; the original keeps its
+  ids, because Streamlabs Desktop rebuilds a selection from its id on every
+  call. `SelectionService`'s versions return the service itself. Always use
+  the result, which works for both: `sel = await sel.add(ids)`.
 * Selecting a folder selects everything inside it. So `invert()` can
   re-select an item you have just deselected, if it's in a folder that the
   inversion selects.

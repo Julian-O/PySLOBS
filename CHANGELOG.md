@@ -51,6 +51,14 @@ commit as the change. At release time, "Unreleased" gets the version number.
   `ISceneItemModel`, `ISceneModel`, `ISceneNodeAddOptions`,
   `ISceneNodeModel`, `ISelectionModel`, `ISourceModel`, `IStreamingState`
   and `ITransitionsServiceState`.
+- **Changed (existing clients may need to change):** `select_all` (on
+  `Selection` and `SelectionService`) returns a selection, like `add` and
+  `select`, instead of an `ISelectionModel`. Read the ids with
+  `get_ids()` or `get_model()`.
+- Fixed: changes made with `Selection.add`, `select`, `deselect`, `reset`
+  and `invert` were lost by the next call. They now return a new
+  `Selection` holding the new ids; use the returned value
+  (`sel = await sel.add(ids)`).
 - Fixed: `SelectionService.add`, `select`, `deselect`, `reset` and
   `invert` returned a selection that no longer referred to the app's
   selection (an empty one with no scene). They now return the

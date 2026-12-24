@@ -214,8 +214,68 @@ async def select_in_active_scene(conn) -> None:
         assert set(restored) == set(saved_ids), (saved_ids, restored)
 
 
+async def scene_selection_steps(conn) -> None:
+    """
+    Read-only: a selection made with Scene.get_selection is Streamlabs
+    Desktop's private object, not the editor's selection, so changing it
+    changes nothing in the app. Checked below: the editor's selection is the
+    same before and after.
+
+    Checks get_selection with several ids, and that add() returns a new
+    Selection holding the new ids (bug 10: Streamlabs Desktop rebuilds a
+    selection from its resource id on every call, so the change must be
+    carried by the returned object).
+    """
+    sts = SelectionService(conn)
+    ss = ScenesService(conn)
+
+    scene = await ss.active_scene()
+    # Items the editor shows; dual-output collections also hold vertical copies.
+    items = [
+        item
+        for item in await scene.get_items()
+        if item.display != TDisplayType.VERTICAL
+    ]
+    if len(items) < 2:
+        print(f"Scene {scene.name!r} has fewer than 2 items; nothing to select.")
+        return
+    a, b = items[0].id_, items[1].id_
+    print(f"Scene {scene.name!r}: using {items[0].name!r} and {items[1].name!r}")
+
+    editor_ids_before = await sts.get_ids()
+
+    # Several ids at once.
+    both = await scene.get_selection([a, b])
+    both_ids = await both.get_ids()
+    print(f"get_selection([a, b]): {len(both_ids)} id(s): {both_ids}")
+    assert a in both_ids and b in both_ids, both_ids
+
+    # One id, then add another.
+    sel = await scene.get_selection([a])
+    # Selection has no public resource_id; show the internal one.
+    print(f"get_selection([a]) resource id: {sel._resource_id}")
+    first_ids = await sel.get_ids()
+    print(f"Before add([b]): {first_ids}")
+    assert a in first_ids and b not in first_ids, first_ids
+
+    returned = await sel.add([b])
+    after_ids = await returned.get_ids()
+    print(f"After add([b]), asked again: {after_ids}")
+    assert a in after_ids and b in after_ids, after_ids
+    assert await sel.get_ids() == first_ids, "The original selection changed"
+
+    editor_ids_after = await sts.get_ids()
+    assert set(editor_ids_after) == set(editor_ids_before), (
+        "The editor's selection changed",
+        editor_ids_before,
+        editor_ids_after,
+    )
+    print("The editor's selection is unchanged.")
+
+
 async def exercise_selection_ro(conn):
     await display_status(conn)
+    await scene_selection_steps(conn)
 
 
 async def exercise_selection_ui(conn):

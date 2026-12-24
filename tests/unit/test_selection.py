@@ -64,37 +64,22 @@ def test_set_transform_sends_dicts(transform, expected):
     assert sent_args(lambda s: s.set_transform(transform)) == [expected]
 
 
-@pytest.mark.parametrize(
-    "make, resource",
-    [
-        (SelectionService, "SelectionService"),
-        (lambda connection: Selection(connection, RESOURCE_ID), RESOURCE_ID),
-    ],
-)
-@pytest.mark.parametrize(
-    "call",
-    [
-        lambda s: s.add(["a"]),
-        lambda s: s.select(["a"]),
-        lambda s: s.deselect(["a"]),
-        lambda s: s.reset(),
-        lambda s: s.invert(),
-    ],
-)
-def test_selecting_methods_return_the_object_called(make, resource, call):
-    # Streamlabs Desktop returns "this". For SelectionService the reply's
-    # resource id is "Selection[]", which names a new empty selection with no
-    # scene, so building an object from the reply broke it (bug 11).
-    helper_reply = {
-        "_type": "HELPER",
-        "resourceId": "Selection[]",
-        "lastSelectedId": "a",
-        "selectedIds": ["a"],
-    }
+SELECTING_CALLS = [
+    lambda s: s.add(["b"]),
+    lambda s: s.select(["b"]),
+    lambda s: s.deselect(["b"]),
+    lambda s: s.reset(),
+    lambda s: s.invert(),
+    lambda s: s.select_all(),
+]
+
+
+def run_selecting_call(make, call, reply):
+    """Call a selecting method, then get_ids() on what it returned."""
 
     async def body():
         async with connected(
-            lambda method, params: result(["a"] if method == "getIds" else helper_reply)
+            lambda method, params: result([] if method == "getIds" else reply)
         ) as (connection, fake):
             selection = make(connection)
             returned = await call(selection)
@@ -102,9 +87,43 @@ def test_selecting_methods_return_the_object_called(make, resource, call):
             sent = [params["resource"] for _, params in fake.sent]
             return selection, returned, sent
 
-    selection, returned, resources = asyncio.run(body())
-    assert returned is selection
-    assert resources == [resource, resource]
+    return asyncio.run(body())
+
+
+@pytest.mark.parametrize("call", SELECTING_CALLS)
+def test_selection_service_selecting_methods_return_the_service(call):
+    # Streamlabs Desktop replies with the resource id "Selection[]", which
+    # names a new empty selection with no scene (bug 11).
+    reply = {
+        "_type": "HELPER",
+        "resourceId": "Selection[]",
+        "lastSelectedId": "b",
+        "selectedIds": ["a", "b"],
+    }
+    service, returned, resources = run_selecting_call(SelectionService, call, reply)
+    assert returned is service
+    assert resources == ["SelectionService", "SelectionService"]
+
+
+@pytest.mark.parametrize("call", SELECTING_CALLS)
+def test_selection_selecting_methods_return_a_new_selection(call):
+    # Streamlabs Desktop rebuilds a Selection from its resource id on every
+    # call, and the reply's resourceId still holds the original ids (bug 10).
+    # The new ids are in selectedIds.
+    original = 'Selection["scene1",["a"]]'
+    reply = {
+        "_type": "HELPER",
+        "resourceId": original,
+        "lastSelectedId": "b",
+        "selectedIds": ["a", "b"],
+    }
+    selection, returned, resources = run_selecting_call(
+        lambda connection: Selection(connection, original), call, reply
+    )
+    assert returned is not selection
+    assert isinstance(returned, Selection)
+    assert selection._resource_id == original
+    assert resources == [original, 'Selection["scene1", ["a", "b"]]']
 
 
 def test_get_last_selected_returns_the_node():
