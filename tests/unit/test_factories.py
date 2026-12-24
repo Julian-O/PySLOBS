@@ -1,4 +1,5 @@
 import asyncio
+import warnings
 
 import pytest
 
@@ -41,13 +42,15 @@ def test_folder_methods_send_the_built_resource_id():
     assert asyncio.run(body()) == 'SceneItemFolder["scene1", "folder1"]'
 
 
-def test_folder_with_a_matching_resource_id_warns():
-    # Streamlabs Desktop doesn't send one; if it starts to, we want to know.
+def test_folder_uses_the_sent_resource_id():
+    # Streamlabs Desktop sends one when a method returns the folder itself.
     # Spacing differs from ours, but it parses to the same thing.
-    json_dict = dict(folder_json(), resourceId='SceneItemFolder["scene1","folder1"]')
-    with pytest.warns(UserWarning, match="matches the one PySLOBS builds"):
+    sent = 'SceneItemFolder["scene1","folder1"]'
+    json_dict = dict(folder_json(), resourceId=sent)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
         folder = sceneitemfolder_factory(None, json_dict)
-    assert folder.resource_id == 'SceneItemFolder["scene1", "folder1"]'
+    assert folder.resource_id == sent
 
 
 def test_folder_with_a_different_resource_id_fails():

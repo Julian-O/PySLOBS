@@ -7,7 +7,6 @@ number of SlobsService and SlobsClasses so it has been grouped together.
 """
 
 import json
-import warnings
 
 from .typedefs import (
     TDisplayType,
@@ -142,28 +141,27 @@ def sceneitemfolder_factory(connection, json_dict):
     # Found children_ids as part of the dict, but not the spec.
     # Might like to add in if useful to avoid a call.
 
-    # Streamlabs Desktop's folder model never includes a resourceId (unlike
-    # scene items, whose model function adds one), so we always build it.
+    # Streamlabs Desktop sends a folder's resourceId only when a method
+    # returns the folder object itself (get_folder, get_folders,
+    # create_folder, get_nodes, ...): its RPC layer wraps such replies as
+    # {"_type": "HELPER", "resourceId": ..., ...model} (Streamlabs source,
+    # app/services/api/rpc-api.ts, lines 221-248 at 2eaae0c). The folder
+    # model itself has none, so folders arriving as plain data inside
+    # another reply (a scene's nodes) don't have one, and we build it.
     # Streamlabs turns a resource id back into an object by taking the
     # text before the first "[" as the class name and parsing the rest
-    # as a JSON list of constructor arguments (Streamlabs source,
-    # app/services/api/external-api.ts, lines 109-111 at 2eaae0c). The
-    # folder constructor takes (sceneId, nodeId). This format is
-    # undocumented, so a change in Streamlabs Desktop could break folders
-    # silently. If Streamlabs Desktop starts sending a resourceId, we want to know: a warning if
-    # it means the same as ours, a failure if it doesn't.
-    resource_id = _folder_resource_id(json_dict["sceneId"], json_dict["id"])
-    if "resourceId" in json_dict:
-        sent = json_dict["resourceId"]
-        assert _parse_resource_id(sent) == _parse_resource_id(resource_id), (
-            "Streamlabs now sends a folder resourceId (%r) that differs from the"
-            " one PySLOBS builds (%r). Use the one sent instead." % (sent, resource_id)
-        )
-        warnings.warn(
-            "Streamlabs now sends a folder resourceId (%r). It matches the one"
-            " PySLOBS builds, so PySLOBS can switch to using it." % sent,
-            stacklevel=2,
-        )
+    # as a JSON list of constructor arguments (app/services/api/
+    # external-api.ts, lines 109-111). The folder constructor takes
+    # (sceneId, nodeId). This format is undocumented, so when an id is
+    # sent we check that ours would mean the same: if Streamlabs Desktop
+    # changes the format, the folders we build ids for would break
+    # silently.
+    built = _folder_resource_id(json_dict["sceneId"], json_dict["id"])
+    resource_id = json_dict.get("resourceId", built)
+    assert _parse_resource_id(resource_id) == _parse_resource_id(built), (
+        "Streamlabs sent a folder resourceId (%r) that differs from the one"
+        " PySLOBS builds (%r). The format may have changed." % (resource_id, built)
+    )
     return CLASSES["SceneItemFolder"](
         connection=connection,
         resource_id=resource_id,

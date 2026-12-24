@@ -28,7 +28,10 @@ def scene_item_json(position=None, name="Item"):
 
 
 def folder_json(name="Folder"):
-    """A getModel-style reply for a folder. Streamlabs Desktop sends no resourceId."""
+    """A getModel-style reply for a folder, which has no resourceId.
+
+    Replies that return the folder itself (get_folder, get_nodes, ...) add one.
+    """
     return {
         "id": "folder1",
         "sceneId": "scene1",
