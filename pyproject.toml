@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "PySLOBS"
 # If you bump the version, consider also bumping the 'tested on'
 # versions in README.md.
-version = "2.1.0"
+version = "3.0.0"
 description = "Python wrapper to StreamLabs Desktop API"
 readme = "README.md"
 license = "MIT"
