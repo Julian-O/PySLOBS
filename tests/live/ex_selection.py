@@ -177,9 +177,12 @@ async def manipulate_scene_selection(conn) -> None:
         source = await sos.create_source(
             "test pattern 3", "image_source", {"file": str(path)}, options=None
         )
+        items = []
         try:
             first = await scene.add_source(source_id=source.source_id, options=None)
+            items.append(first)
             second = await scene.add_source(source_id=source.source_id, options=None)
+            items.append(second)
 
             sel = await scene.get_selection([first.id_])
             sel = await sel.add([second.id_])
@@ -206,6 +209,10 @@ async def manipulate_scene_selection(conn) -> None:
             assert second.locked, "second had been deselected"
             print("Actions through a scene Selection apply to its current ids.")
         finally:
+            # Items first: removing a source that items still use leaves the
+            # scene broken (see SourcesService.remove_source).
+            for item in items:
+                await item.remove()
             await sos.remove_source(source.source_id)
 
 
