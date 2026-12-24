@@ -165,7 +165,8 @@ async def manipulate_scene_selection(conn) -> None:
     """
     Read-write: acts on items through a Selection made from a temporary
     scene. The scene is never made active, so nothing changes on stream, and
-    it is deleted at the end, with the source made for it.
+    it is deleted at the end; the source made for it goes with its last
+    scene item.
 
     Checks that actions apply to the ids the Selection holds after chaining:
     before bug 10 was fixed, they applied to the ids it was first made with.
@@ -209,11 +210,11 @@ async def manipulate_scene_selection(conn) -> None:
             assert second.locked, "second had been deselected"
             print("Actions through a scene Selection apply to its current ids.")
         finally:
-            # Items first: removing a source that items still use leaves the
-            # scene broken (see SourcesService.remove_source).
-            for item in items:
-                await item.remove()
-            await sos.remove_source(source.source_id)
+            # Once the source is in the scene, removing the scene (TestScene)
+            # removes it with the last item. Removing it directly while items
+            # use it would break the scene (see SourcesService.remove_source).
+            if not items:
+                await sos.remove_source(source.source_id)
 
 
 async def select_in_active_scene(conn) -> None:

@@ -75,12 +75,15 @@ class SourcesService(SlobsService):
         """
         Remove a source.
 
-        Remove the scene items that use it first. Streamlabs Desktop removes
-        a source even while scene items still use it, unlike its API for
-        platform apps, which refuses. The items are left pointing at nothing:
-        the API then fails on anything that reads their scene, including
-        removing it, and selecting the scene in Streamlabs Desktop can freeze
-        it until restarted.
+        To remove a source that is in scenes, remove its scene items instead:
+        Streamlabs Desktop removes a source (other than a scene) along with
+        the last scene item that uses it, including when the item's scene is
+        removed. Calling this while items still use the source removes it
+        anyway, unlike Streamlabs Desktop's API for platform apps, which
+        refuses. The items are left pointing at nothing: the API then fails
+        on anything that reads their scene, including removing it, and
+        selecting the scene in Streamlabs Desktop can freeze it until
+        restarted.
         """
         response = await self._connection.command(
             "removeSource", self._prepared_params([id_])
