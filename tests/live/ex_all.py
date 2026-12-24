@@ -11,6 +11,7 @@ from ex_scenecollections import (
     exercise_scenecollections_rw,
 )
 from ex_scenenodes import exercise_scenenodes_ro, exercise_scenenodes_rw
+from ex_selection import exercise_selection_ro, exercise_selection_rw
 from ex_sources import exercise_sourcesservice_ro, exercise_sourcesservice_rw
 from ex_streaming import exercise_streaming_ro, exercise_streaming_destructive
 from ex_transitions import exercise_transitionservice_ro, exercise_transitionservice_rw
@@ -26,6 +27,7 @@ async def exercise_all_ro(conn):
     await exercise_sourcesservice_ro(conn)
     await exercise_transitionservice_ro(conn)
     await exercise_scenenodes_ro(conn)
+    await exercise_selection_ro(conn)
     await exercise_streaming_ro(conn)
 
 
@@ -36,6 +38,7 @@ async def exercise_all_rw(conn):
     await exercise_sourcesservice_rw(conn)
     await exercise_transitionservice_rw(conn)
     await exercise_scenenodes_rw(conn)
+    await exercise_selection_rw(conn)
     await exercise_notifications_services_rw(conn)
 
 
