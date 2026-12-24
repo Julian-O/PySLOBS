@@ -1,5 +1,6 @@
 import asyncio
 import json
+import warnings
 from unittest.mock import patch
 
 import pytest
@@ -22,6 +23,18 @@ def test_immediate_result_is_returned():
         ):
             assert await connection.command("getModel", {"resource": "X"}) == {"ok": 1}
             assert fake.sent == [("getModel", {"resource": "X"})]
+
+    asyncio.run(body())
+
+
+def test_a_command_raises_no_deprecation_warning():
+    # asyncio.iscoroutinefunction is deprecated from Python 3.14 (removed
+    # in 3.16); command() used it. Only fails on 3.14 or later.
+    async def body():
+        async with connected(lambda method, params: result(None)) as (connection, _):
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", DeprecationWarning)
+                await connection.command("x", {})
 
     asyncio.run(body())
 

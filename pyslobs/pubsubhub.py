@@ -21,6 +21,7 @@ A Publish-Subscribe service.
 from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
+import inspect
 import logging
 from typing import Any, Callable, Coroutine
 
@@ -60,7 +61,7 @@ class PubSubHub:
         callback_coroutine: PubSubHub.Callback,
         subscription_preferences: SubscriptionPreferences = SubscriptionPreferences(),
     ):
-        assert asyncio.iscoroutinefunction(callback_coroutine), "Callback must be async"
+        assert inspect.iscoroutinefunction(callback_coroutine), "Callback must be async"
         if key not in self._subscribers_by_key:
             self._subscribers_by_key[key] = {
                 callback_coroutine: subscription_preferences
@@ -119,7 +120,7 @@ class PubSubHub:
         else:
             coroutines = subscribers.keys()
             assert all(
-                asyncio.iscoroutinefunction(coroutine) for coroutine in coroutines
+                inspect.iscoroutinefunction(coroutine) for coroutine in coroutines
             )
             for coroutine in coroutines:
                 task = asyncio.ensure_future(coroutine(key, message))

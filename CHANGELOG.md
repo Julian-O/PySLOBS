@@ -40,6 +40,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
   `ISceneItemModel`, `ISceneModel`, `ISceneNodeAddOptions`,
   `ISceneNodeModel`, `ISelectionModel`, `ISourceModel`, `IStreamingState`
   and `ITransitionsServiceState`.
+- Fixed: PySLOBS used `asyncio.iscoroutinefunction`, which is deprecated
+  in Python 3.14 (a `DeprecationWarning` on every subscription and event)
+  and due to be removed in 3.16.
 - Fixed: an error from Streamlabs Desktop that names no request, such as
   "API server is busy. Try again later" (sent while it loads or switches a
   scene collection), stopped PySLOBS's background processing, after which

@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import json
 import logging
 import threading
@@ -396,7 +397,6 @@ class SlobsConnection:
             except Exception:
                 self.logger.exception("command.callback has failed!")
 
-        assert asyncio.iscoroutinefunction(callback)
         if not self.hub:
             raise ConnectionClosedError("Connection already closed.")
         await self.hub.subscribe(
