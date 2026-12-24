@@ -74,7 +74,7 @@ class SlobsService(SlobsBase):
         super().__init__(connection, resource_id=self.__class__.__name__)
 
     def __str__(self):
-        # Override to omit the repetitive source id,
+        # Override to omit the repetitive source id.
         return f"{self.__class__.__name__}()"
 
 
@@ -108,6 +108,8 @@ class SlobsClass(SlobsBase):
         It seems when referring to yourself, you have to provide the resource_id.
         When referencing associated SlobsClasses, you have to provide an "id" which 
         appears to actually be referring to the source_id.
+        
+        node_id appears in the documentation for some objects, but is never sent through the API.
 
     """
 
