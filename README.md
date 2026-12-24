@@ -325,6 +325,11 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   ids, because Streamlabs Desktop rebuilds a selection from its id on every
   call. `SelectionService`'s versions return the service itself. Always use
   the result, which works for both: `sel = await sel.add(ids)`.
+* `NotificationsService.push` doesn't accept an `action`, though the API
+  docs list one: Streamlabs Desktop drops it from notifications pushed
+  through the API, because clicking the notification would run it. Passing
+  one raises `ValueError`. So `apply_action` does nothing on notifications
+  you push; it still works on Streamlabs Desktop's own notifications.
 * Selecting a folder selects everything inside it. So `invert()` can
   re-select an item you have just deselected, if it's in a folder that the
   inversion selects.

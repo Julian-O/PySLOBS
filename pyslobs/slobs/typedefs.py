@@ -44,8 +44,9 @@ INotificationModel = namedtuple(
     "show_time  subtype  type  unread",
 )
 INOTIFICATIONOPTIONS_MANDATORY_FIELDS = {"message"}
+# The API docs also list "action", but Streamlabs Desktop drops it from
+# notifications pushed through the API (see NotificationsService.push).
 INOTIFICATIONOPTIONS_OPTIONAL_FIELDS = {
-    "action",
     "code",
     "data",
     "lifeTime",

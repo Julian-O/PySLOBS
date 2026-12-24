@@ -45,3 +45,32 @@ def test_without_a_type_sends_no_argument(method_name):
 def test_with_a_type_sends_its_value(method_name):
     args, _ = call(method_name, NotificationType.WARNING)
     assert args == ["WARNING"]
+
+
+def test_push_refuses_an_action_and_sends_nothing():
+    async def body():
+        async with connected(lambda method, params: result(NOTIFICATION)) as (
+            connection,
+            fake,
+        ):
+            with pytest.raises(ValueError):
+                await NotificationsService(connection).push(
+                    {"message": "Hello", "action": {"method": "x"}}
+                )
+            return fake.sent
+
+    assert asyncio.run(body()) == []
+
+
+def test_push_without_an_action_is_sent():
+    async def body():
+        async with connected(lambda method, params: result(NOTIFICATION)) as (
+            connection,
+            fake,
+        ):
+            await NotificationsService(connection).push({"message": "Hello"})
+            return fake.sent
+
+    assert asyncio.run(body()) == [
+        ("push", {"resource": "NotificationsService", "args": [{"message": "Hello"}]})
+    ]

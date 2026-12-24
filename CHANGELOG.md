@@ -5,6 +5,10 @@ commit as the change. At release time, "Unreleased" gets the version number.
 
 ## Unreleased (will be 3.0.0)
 
+- **Changed (existing clients may need to change):**
+  `NotificationsService.push` raises `ValueError` if given an `action`.
+  Streamlabs Desktop drops a notification's action when it is pushed
+  through the API, so it was silently ignored before.
 - **Changed (existing clients may need to change):** Python 3.11 or later
   is required. Python 3.10 reached end of life in October 2026. On 3.11
   and later, `asyncio.TimeoutError` and the built-in `TimeoutError` are the

@@ -110,7 +110,8 @@ async def push_notification_and_mark_read(conn):
 
     notify_info = dict(
         message=message_text,
-        action="Take some action!",
+        # No action: Streamlabs Desktop drops it from notifications pushed
+        # through the API, and push() refuses one.
         code="This is a code.",
         data="Any data you like.",
         play_sound=False,  # Shhh!
@@ -136,12 +137,11 @@ async def push_notification_and_mark_read(conn):
     assert last_notification.subtype == NotificationSubType.DROPPED
     assert last_notification.type == NotificationType.WARNING
     assert not last_notification.unread
-    assert last_notification.action == "Take some action!"
+    assert last_notification.action is None
     assert last_notification.code == "This is a code."
     assert last_notification.data == "Any data you like."
 
-    # Apply the action (which is gibberish text)
-    # See no response. Not sure what is supposed to happen here.
+    # It has no action, so this does nothing; shown to check it's accepted.
     await ns.apply_action(last_notification.id)
 
     notify_info = dict(message=message_text, play_sound=False)

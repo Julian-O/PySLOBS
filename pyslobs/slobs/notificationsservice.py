@@ -45,6 +45,8 @@ class NotificationsService(SlobsService):
         )
 
     async def apply_action(self, notification_id):
+        # Only Streamlabs Desktop's own notifications can have an action; it
+        # drops the action from those pushed through the API (see push).
         response = await self._connection.command(
             "applyAction", self._prepared_params([notification_id])
         )
@@ -106,6 +108,16 @@ class NotificationsService(SlobsService):
         self._check_empty(response)
 
     async def push(self, notify_info: Dict):
+        # The API docs list an "action", but Streamlabs Desktop drops it from
+        # notifications pushed through the API: clicking the notification
+        # would run it as a request, so only Streamlabs Desktop itself may
+        # set one (untrusted-options.ts in the Streamlabs source). Refuse it
+        # rather than send something that is silently ignored.
+        if "action" in notify_info:
+            raise ValueError(
+                "Streamlabs Desktop ignores a notification's action when it is "
+                "pushed through the API, so push() doesn't accept one."
+            )
         translated_dict = _translate_dict(notify_info)
         # notify_info may only contain fields in the INotificationOptions list
         assert set(translated_dict.keys()).issubset(INOTIFICATIONOPTIONS_FIELDS)
