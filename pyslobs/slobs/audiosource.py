@@ -22,9 +22,9 @@ class AudioSource(SlobsClass):
             sync_offset=response["syncOffset"],
         )
 
-    async def set_deflection(self, deflection):
-        # I don't know what legal values are (small integers?), but illegal values
-        # are simply ignored.
+    async def set_deflection(self, deflection: float) -> None:
+        # The fader position: 0.0 (silent) to 1.0 (full), as in OBS. Values
+        # outside that range are ignored.
         response = await self._connection.command(
             "setDeflection", self._prepared_params([deflection])
         )

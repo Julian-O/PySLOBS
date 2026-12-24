@@ -303,10 +303,8 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   added.)
      * For example, the following undocumented Services are not implemented:
        * Customization Service
-       * Dual-Output Service
        * Game Overlay Service
        * Recent Events (Safe Mode) Service
-       * Video Settings Service
   * Some features that can be seen in the source code (only) *have* been
     implemented:
     * NotificationsService supports undocumented `notificationPushed` and
@@ -318,6 +316,13 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   other source it raises an Internal Server Error.
 * `get_scenes()` and `fetch_scene_collections_schema()` are rate-limited by Streamlabs Desktop,
   to about 2 calls per second.
+* `SceneItem.set_scale` (and `Selection.scale`) scale around an anchor point,
+  `origin`: by default the item's centre, `IVec2(0.5, 0.5)`; `IVec2(0, 0)` is
+  the top-left corner. The item moves to keep that point still, so its
+  position changes too; call `reload()` to see the new one.
+* Selecting a folder selects everything inside it. So `invert()` can
+  re-select an item you have just deselected, if it's in a folder that the
+  inversion selects.
 * `SceneItem.place_after`/`place_before` and `Selection`'s versions take the
   other node's `id_` (for scene items, the same value as `scene_item_id`).
   They sometimes raise an Internal Server Error ("Index not found in Scene");
@@ -333,7 +338,7 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   of `ProtocolError`) at once. Commands sent after that raise it too. Nothing
   more will work on that connection; connect again.
 * **Dual-output collections hold two copies of every item.** The first time
-  dual output is switched on, Streamlabs Desktop converts the scene
+  dual output is switched on in Streamlabs Desktop, it converts the scene
   collection: for every item and folder it adds a partner with the same
   source, for the vertical display. The conversion stays after dual output
   is switched off, and Streamlabs Desktop adds partners for new items

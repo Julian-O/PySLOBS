@@ -117,7 +117,6 @@ commit as the change. At release time, "Unreleased" gets the version number.
   Streamlabs Desktop doesn't always send folders' resource ids and PySLOBS
   used the folder's id instead. PySLOBS now uses the resource id sent, and
   builds it when none is sent.
-- Removed `pyslobs.api`, a leftover module that could not be imported.
 - Changed: a malformed ini file (no `[connection]` section, no `token`, or
   a non-integer `port`) now raises `ValueError` naming the file, instead
   of `AssertionError`. Previously the checks were skipped under
