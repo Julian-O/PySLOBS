@@ -5,6 +5,10 @@ commit as the change. At release time, "Unreleased" gets the version number.
 
 ## Unreleased (will be 3.0.0)
 
+- **Changed (existing clients may need to change):** Python 3.11 or later
+  is required. Python 3.10 reached end of life in October 2026. On 3.11
+  and later, `asyncio.TimeoutError` and the built-in `TimeoutError` are the
+  same class, so either can be caught.
 - **Changed (existing clients may need to change):** `Scene.get_item`'s
   parameter is renamed from `scene_folder_id` to `scene_item_id`, since it
   takes a scene item's id. Only calls that pass it by name are affected.

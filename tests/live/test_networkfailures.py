@@ -52,7 +52,7 @@ async def trigger_exceptions():
             while True:
                 print("Sending command.")
                 await ss.get_scenes()
-        except asyncio.TimeoutError:
+        except TimeoutError:
             print("Timed out (expected). Giving up.")
         except ProtocolError:
             print("Protocol Error (acceptable). Giving up.")

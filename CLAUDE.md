@@ -36,7 +36,7 @@ starting a feature.
 - The user's TypeScript is limited: explain any excerpt in Python terms.
 
 ## Running things
-- Python 3.10 or later. Uses `X | None` syntax, not `Optional`.
+- Python 3.11 or later. Uses `X | None` syntax, not `Optional`.
 - Everything in `tests/live/` and `examples/` connects to a live Streamlabs
   Desktop. Ask before running any of it. The read-write exercises change the
   configuration. The destructive ones **go live on stream**.

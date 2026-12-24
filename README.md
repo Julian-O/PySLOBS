@@ -32,7 +32,7 @@ and more Pythonic interfaces are provided.
 
 ### Versions
 
-This API requires Python 3.10 or later. It is tested on Python 3.13.
+This API requires Python 3.11 or later. It is tested on Python 3.14.
 
 Streamlabs Desktop versions from 1.2.0-1.20.0 have been tested.
 
@@ -361,7 +361,7 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   `Scene.get_node`, `Scene.get_folder`, `Scene.get_item`,
   `Scene.get_node_by_name`, `Scene.add_source`,
   `Scene.create_and_add_source` and `Scene.add_file`.
-* A command raises `asyncio.TimeoutError` if no reply arrives within
+* A command raises `TimeoutError` if no reply arrives within
   `SlobsConnection.TIMEOUT` seconds (default 5). This can happen if
   Streamlabs Desktop is slow (e.g. with hundreds of scenes; raise
   `TIMEOUT` on the connection), if a result is lost during a scene
@@ -380,5 +380,5 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   retry, so the client decides whether and when to try again. During a scene
   collection switch, results that arrive later (promises) and subscription
   events can be lost; a command waiting for one raises
-  `asyncio.TimeoutError`.
+  `TimeoutError`.
 
