@@ -34,7 +34,7 @@ and more Pythonic interfaces are provided.
 
 This API requires Python 3.11 or later. It is tested on Python 3.14.
 
-Streamlabs Desktop versions from 1.2.0-1.20.0 have been tested.
+Streamlabs Desktop versions from 1.2.0-1.22.6 have been tested.
 
 ### Pythonic names and types
 
@@ -92,29 +92,31 @@ be included in the `asyncio` event loop.
 
 So your main program might look like this:
 
-    import asyncio
-    import logging
-    from pyslobs import connection
+```python
+import asyncio
+import logging
+from pyslobs import SlobsConnection
 
-    async def main():
-        # Note: This assumes an INI file has been configured.
-        conn = connection.SlobsConnection()
+async def main():
+    # Note: This assumes an INI file has been configured.
+    conn = SlobsConnection()
 
-        # Give CPU to both your task and the connection instance.
-        await asyncio.gather(
-                conn.background_processing(),
-                do_your_thing(conn)
-                )
+    # Give CPU to both your task and the connection instance.
+    await asyncio.gather(
+            conn.background_processing(),
+            do_your_thing(conn)
+            )
 
-    logging.basicConfig(level=logging.DEBUG)
-    asyncio.run(main())
+logging.basicConfig(level=logging.DEBUG)
+asyncio.run(main())
+```
 
 Connections should be closed when complete, so the background processing can
 know to shut-down.
 
 #### Configuration and Authentication
 
-The SlobsConnection needs details about how to connect to the Streamlabs Desktop
+The `SlobsConnection` needs details about how to connect to the Streamlabs Desktop
 application.
 
 It needs to know which host is running the application, which port it is listening to,
@@ -158,10 +160,12 @@ current directory replaces one in the home directory; they are not combined.
 
 The content of the ini file should be:
 
-    [connection]
-    domain=localhost
-    port=59650
-    token=<your secret token>
+```ini
+[connection]
+domain=localhost
+port=59650
+token=<your secret token>
+```
 
 If your application is on a different host to Streamlabs Desktop, the domain
 field should contain one of the IP addresses of your streaming host.
@@ -215,12 +219,8 @@ holds the old value. They also don't notice changes made within the app or throu
 other instances.
 
 To get current values, call `await instance.reload()`. It updates the properties in
-place, with one round trip to Streamlabs Desktop.
-
-(Up to version 2.1.0, some methods, such as `set_name`, `set_visibility`, `set_settings`
-and `set_scale`, updated some properties themselves, and `Scene.get_nodes()` updated
-`Scene.nodes`. Others did not, and `set_scale` stored a wrong position. Code that
-relied on those updates must now call `reload()`.)
+place, with one round trip to Streamlabs Desktop. Since version 3.0.0, PySLOBS is stricter that `reload()` is the only way to
+update values. 
 
 Objects can be used to fetch other Objects or `namedtuple`s describing other records
 in the API.
@@ -232,14 +232,18 @@ below.
 
 To subscribe, create a callback function with a signature like:
 
-     async def on_event(key, message)
+```python
+async def on_event(key, message)
+```
 
 (A method could also be used, in which case there should be an additional `self`
 parameter.)
 
 Then call the event's `subscribe()` method, passing the callback function. e.g.
 
-    subscription = await ScenesService(conn).scene_switched.subscribe(on_event)
+```python
+subscription = await ScenesService(conn).scene_switched.subscribe(on_event)
+```
 
 Each time the event happens, the callback will be called. The `key` parameter
 will indicate which sort of event has triggered the callback (which is useful if you
@@ -312,8 +316,6 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
       `notification_read` in Python).
     * Notifications subtype may have undocumented `NEWS` or `CPU` values.
     * `Sources` have an additional boolean field `configurable`.
-* `Sources` have a method `refresh`. It works only on browser sources; on any
-  other source it raises an Internal Server Error.
 * `get_scenes()` and `fetch_scene_collections_schema()` are rate-limited by Streamlabs Desktop,
   to about 2 calls per second.
 * `SceneItem.set_scale` (and `Selection.scale`) scale around an anchor point,
@@ -375,11 +377,6 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   children do. To remove the vertical copies from a collection, use
   Streamlabs Desktop's Settings > Developer > "Convert to Single Output",
   which makes a converted copy of the active collection.
-* These methods return `None` when nothing is found or created, so check
-  for it: `ScenesService.get_scene`, `SourcesService.get_source`,
-  `Scene.get_node`, `Scene.get_folder`, `Scene.get_item`,
-  `Scene.get_node_by_name`, `Scene.add_source`,
-  `Scene.create_and_add_source` and `Scene.add_file`.
 * A command raises `TimeoutError` if no reply arrives within
   `SlobsConnection.TIMEOUT` seconds (default 5). This can happen if
   Streamlabs Desktop is slow (e.g. with hundreds of scenes; raise
@@ -400,4 +397,9 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
   collection switch, results that arrive later (promises) and subscription
   events can be lost; a command waiting for one raises
   `TimeoutError`.
+* At the time of writing, PySLOBS has been in active use from 2021-2026. Release
+3.0 represents a significant quality jump, because Claude 5.5 was added as a
+code contributor, but more importantly code reviewer and researcher, which has
+meant a large number of long-term bugs and minor typos have been revealed and
+fixed. 
 
