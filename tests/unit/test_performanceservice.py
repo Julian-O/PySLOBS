@@ -32,3 +32,23 @@ def test_get_model_reads_each_field():
         number_dropped_frames=4,
         percentage_dropped_frames=5,
     )
+
+
+def test_get_model_gives_none_for_missing_and_null_values():
+    # e.g. while nothing is streaming.
+    reply = {"CPU": 7, "bandwidth": None, "frameRate": 30}
+
+    async def body():
+        async with connected(lambda method, params: result(reply)) as (
+            connection,
+            _,
+        ):
+            return await PerformanceService(connection).get_model()
+
+    assert asyncio.run(body()) == IPerformanceState(
+        cpu=7,
+        bandwidth=None,
+        frame_rate=30,
+        number_dropped_frames=None,
+        percentage_dropped_frames=None,
+    )

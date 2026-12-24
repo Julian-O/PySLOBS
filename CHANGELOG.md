@@ -5,6 +5,9 @@ commit as the change. At release time, "Unreleased" gets the version number.
 
 ## Unreleased (will be 3.0.0)
 
+- **Fixed:** `PerformanceService.get_model()` no longer raises `KeyError`
+  when Streamlabs Desktop leaves a value out (e.g. bandwidth while nothing
+  is streaming). A missing or null value is now `None`.
 - **Changed (existing clients may need to change):**
   `NotificationsService.push` raises `ValueError` if given an `action`.
   Streamlabs Desktop drops a notification's action when it is pushed
