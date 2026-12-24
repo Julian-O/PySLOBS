@@ -61,16 +61,20 @@ async def add_source(conn):
     else:
         assert False, "Search by name failed"
 
-    assert events == {}, events
+    # sourceUpdated keeps arriving for a while after a source is created (e.g.
+    # as a browser source's page loads and its size changes; see the README),
+    # so it can't be counted exactly. Check only that nothing else arrived.
+    others = {k: v for k, v in events.items() if k != "SourcesService.sourceUpdated"}
+    assert others == {}, events
 
     await source.set_name("Exercise Browser Source 2")
 
     await asyncio.sleep(0.1)
 
     print("Source name changed.")
-    assert events == {
-        "SourcesService.sourceUpdated": 1,
-    }, events
+    # At least one: late size updates can land here too.
+    assert events.get("SourcesService.sourceUpdated", 0) >= 1, events
+    assert set(events) == {"SourcesService.sourceUpdated"}, events
 
     events = {}
 
