@@ -3,22 +3,14 @@
 User-visible changes, for release notes. Each entry is added in the same
 commit as the change. At release time, "Unreleased" gets the version number.
 
-## Unreleased (will be 3.0.0)
+## 3.0.0
 
-- **Fixed:** `PerformanceService.get_model()` no longer raises `KeyError`
-  when Streamlabs Desktop leaves a value out (e.g. bandwidth while nothing
-  is streaming). A missing or null value is now `None`.
-- **Changed (existing clients may need to change):**
-  `NotificationsService.push` raises `ValueError` if given an `action`.
-  Streamlabs Desktop drops a notification's action when it is pushed
-  through the API, so it was silently ignored before.
+### Changes you need to know about
+
 - **Changed (existing clients may need to change):** Python 3.11 or later
   is required. Python 3.10 reached end of life in October 2026. On 3.11
   and later, `asyncio.TimeoutError` and the built-in `TimeoutError` are the
   same class, so either can be caught.
-- **Changed (existing clients may need to change):** `Scene.get_item`'s
-  parameter is renamed from `scene_folder_id` to `scene_item_id`, since it
-  takes a scene item's id. Only calls that pass it by name are affected.
 - **Changed (existing clients may need to change):** `SceneNode.node_id`
   (and so `SceneItem.node_id` and `SceneItemFolder.node_id`) is removed.
   It was always `None`, because Streamlabs Desktop never sends it. Use
@@ -31,6 +23,24 @@ commit as the change. At release time, "Unreleased" gets the version number.
   Code that read a property after changing it must call `reload()` first.
   Before, some methods updated the cache and others didn't, and
   `set_scale` stored a wrong position.
+- Added: `reload()` on scenes, scene items, folders and sources, which
+  refreshes their properties in place.
+- Fixed: a command waiting for its reply when the connection was closed
+  or lost waited the full `TIMEOUT` and raised a misleading `TimeoutError`.
+  It now raises `ConnectionClosedError` at once.
+
+### Changes you likely won't notice
+
+- **Changed (existing clients may need to change):**
+  `NotificationsService.push` raises `ValueError` if given an `action`.
+  Streamlabs Desktop drops a notification's action when it is pushed
+  through the API, so it was silently ignored before.
+- **Fixed:** `PerformanceService.get_model()` no longer raises `KeyError`
+  when Streamlabs Desktop leaves a value out (e.g. bandwidth while nothing
+  is streaming). A missing or null value is now `None`.
+- **Changed (existing clients may need to change):** `Scene.get_item`'s
+  parameter is renamed from `scene_folder_id` to `scene_item_id`, since it
+  takes a scene item's id. Only calls that pass it by name are affected.
 - **Changed (existing clients may need to change):** `Scene.get_model()`
   now returns an `ISceneModel` (plain data: `id`, `name`, `nodes`), and
   `SceneNode.get_model()` returns an `ISceneItemModel` or
@@ -84,9 +94,6 @@ commit as the change. At release time, "Unreleased" gets the version number.
   `Scene.get_node`, `Scene.get_folder`, `Scene.add_source`,
   `Scene.create_and_add_source` and `Scene.add_file` crashed with
   `KeyError` when nothing was found or created. They now return `None`.
-- Fixed: a command waiting for its reply when the connection was closed
-  or lost waited the full `TIMEOUT` and raised a misleading `TimeoutError`.
-  It now raises `ConnectionClosedError` at once.
 - Added: `ConnectionClosedError` (a subclass of `ProtocolError`), raised
   when the connection is closed or lost: by commands waiting at the time,
   and by any command, `subscribe` or `unsubscribe` after it. These used to
@@ -97,8 +104,6 @@ commit as the change. At release time, "Unreleased" gets the version number.
 - Changed: the type is now optional in `NotificationsService.get_all`,
   `get_read` and `get_unread`. Without one, they return notifications of
   every type, as the Streamlabs API documents.
-- Added: `reload()` on scenes, scene items, folders and sources, which
-  refreshes their properties in place.
 - Fixed: if Streamlabs Desktop sent a scene item's position as a list
   rather than a dict, `transform.position` was a 1-tuple containing an
   `IVec2` instead of an `IVec2`, so `.position.x` raised `AttributeError`.
