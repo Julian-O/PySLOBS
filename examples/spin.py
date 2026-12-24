@@ -1,5 +1,8 @@
 """
 Spin each element in the active scene, 360 degrees.
+
+Whatever stops it (the end, an error, or Ctrl-C), it puts every item back
+where it started. Press Ctrl-C a second time to stop without doing that.
 """
 
 import asyncio
@@ -7,6 +10,7 @@ import logging
 import math
 
 from pyslobs import (
+    BusyError,
     ITransform,
     IVec2,
     ScenesService,
@@ -69,14 +73,30 @@ class Spinnable:
         return result
 
 
+async def restore(spinnables):
+    """Put the items back where they started.
+
+    Waits while Streamlabs Desktop is busy (e.g. someone is dragging an item
+    in its editor), because it refuses every request until then.
+    """
+    for spinnable in spinnables:
+        while True:
+            try:
+                await spinnable.item.set_transform(spinnable.original_transform)
+                break
+            except BusyError:
+                logging.info("Streamlabs Desktop is busy; waiting to restore.")
+                await asyncio.sleep(0.5)
+
+
 async def spin(conn):
+    spinnables = []
     try:
         ss = ScenesService(conn)
         active_scene = await ss.active_scene()
 
         # Gather all the items in the scene, and create a Spinnable for each
         # to do all the trig.
-        spinnables = []
         for item in await active_scene.get_items():
             source = await item.get_source()
             # Some items have no size, so can't be spun
@@ -90,19 +110,29 @@ async def spin(conn):
                 await spinnable.item.set_transform(
                     spinnable.new_transform(rotate_angle_deg)
                 )
-
-    except Exception:
-        logging.exception("Unexpected exception")
     finally:
+        # Even if it stopped part-way (an error, or Ctrl-C), never leave the
+        # items half-spun.
+        await restore(spinnables)
         conn.close()
 
 
 async def main():
     conn = SlobsConnection(config_from_ini_else_stdin())
 
-    await asyncio.gather(conn.background_processing(), spin(conn))
+    # A separate task, not asyncio.gather: Ctrl-C cancels only the main task,
+    # so this keeps reading replies while spin() restores the items.
+    background = asyncio.create_task(conn.background_processing())
+    try:
+        await spin(conn)
+    finally:
+        await background
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        # asyncio.run raises this after a Ctrl-C, once main() has finished.
+        pass
