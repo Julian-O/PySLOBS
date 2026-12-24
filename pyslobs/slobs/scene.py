@@ -10,7 +10,6 @@ else:
     SceneItemFolder = int
     Selection = int
 
-from .source import Source
 from .factories import (
     scene_factory,
     scenenode_factory,
