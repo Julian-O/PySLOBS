@@ -42,6 +42,8 @@ class ScenesService(SlobsService):
         return scene_factory(self._connection, response) if response else None
 
     async def get_scenes(self):
+        # This call is marked as "expensive" by StreamLabs, and has a rate limit of
+        # around 2 calls per second, or ProtocolError is raised.
         response = await self._connection.command("getScenes", self._prepared_params())
         return [scene_factory(self._connection, subitem) for subitem in response]
 

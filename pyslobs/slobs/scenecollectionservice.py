@@ -66,8 +66,8 @@ class SceneCollectionsService(SlobsService):
         self._check_empty(response)
 
     async def fetch_scene_collections_schema(self):
-        # Note: Intermittently raises ProtocolError (code=-32600 INVALID_REQUEST)
-        # possibly if called too quickly after other operations?
+        # This call is marked as "expensive" by StreamLabs, and has a rate limit of
+        # around 2 calls per second, or ProtocolError is raised.
         response = await self._connection.command(
             "fetchSceneCollectionsSchema", self._prepared_params([])
         )
