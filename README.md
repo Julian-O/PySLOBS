@@ -3,15 +3,15 @@ PySLOBS: A Python Wrapper for the StreamLabs Desktop API
 
 ## About the API
 
-[Streamlabs Desktop](https://www.streamlabs.com) (formerly StreamLabs OBS) is a live-streaming application 
-based on a fork of [Open Broadcaster Software](https://obsproject.com) with additional 
+[Streamlabs Desktop](https://www.streamlabs.com) (formerly StreamLabs OBS) is a live-streaming application
+based on a fork of [Open Broadcaster Software](https://obsproject.com) with additional
 features.
 
-It offers the 
+It offers the
 [Streamlabs Desktop API](https://github.com/stream-labs/streamlabs-desktop-api-docs) to allow
 third-party applications to interact with the application while it is running.
 
-This includes selecting, editing and monitoring scenes, video sources and audio 
+This includes selecting, editing and monitoring scenes, video sources and audio
 sources. It includes monitoring performance.
 
 This doesn't include chat or getting notifications about donations, subscriptions and
@@ -38,20 +38,20 @@ Streamlabs Desktop versions from 1.2.0-1.20.0 have been tested.
 
 ### Pythonic names and types
 
-The Python interface is designed to allow you to write 
+The Python interface is designed to allow you to write
 [PEP8-compliant](https://www.python.org/dev/peps/pep-0008/) Python code.
 
-Camel-case items in the original API are represented in their preferred PEP8 form - 
+Camel-case items in the original API are represented in their preferred PEP8 form -
 i.e. underscores between words to avoid ambiguity and capitalised constants.
 
-Enumerated types and named tuples are used in preference to JSON dictionaries and 
+Enumerated types and named tuples are used in preference to JSON dictionaries and
 numeric constants where possible.
 
 Identifiers that clash with reserved words used in Python are suffixed with `_` - e.g.
 `id_()`.
 
 Date-times from notifications do not have a timezone associated with them. They are in
-the timezone of the host running the API. 
+the timezone of the host running the API.
 
 ### Testing Progress.
 
@@ -74,11 +74,11 @@ of Python before, please consult a tutorial. In particular:
 
 * You need to `await` all methods defined as async. Similarly, context managers defined
   as async need to be called with `async with`.
-  
+
 * After creation, remember to await the `SlobsConnection.background_processing()`
   coroutine.
 
-* To shut-down cleanly, remember to close the connection. 
+* To shut-down cleanly, remember to close the connection.
 
 * To avoid exceptions being swallowed, handle them in your top-level code.
 
@@ -91,25 +91,25 @@ Connections actively process received messages, so it is important that they
 be included in the `asyncio` event loop.
 
 So your main program might look like this:
- 
+
     import asyncio
     import logging
     from pyslobs import connection
- 
+
     async def main():
         # Note: This assumes an INI file has been configured.
-        conn = connection.SlobsConnection()  
+        conn = connection.SlobsConnection()
 
         # Give CPU to both your task and the connection instance.
         await asyncio.gather(
                 conn.background_processing(),
                 do_your_thing(conn)
                 )
-                
+
     logging.basicConfig(level=logging.DEBUG)
-    asyncio.run(main())      
- 
-Connections should be closed when complete, so the background processing can 
+    asyncio.run(main())
+
+Connections should be closed when complete, so the background processing can
 know to shut-down.
 
 #### Configuration and Authentication
@@ -163,7 +163,7 @@ The content of the ini file should be:
     port=59650
     token=<your secret token>
 
-If your application is on a different host to Streamlabs Desktop, the domain 
+If your application is on a different host to Streamlabs Desktop, the domain
 field should contain one of the IP addresses of your streaming host.
 
 When running the examples or exercises, if no ini file is found, it will assume defaults
@@ -177,8 +177,8 @@ Once you have a connection, it can be used to instantiate any of nine Services:
 2. NotificationsService
 3. PerformanceService
 4. SceneCollectionsService
-5. ScenesService 
-6. SelectionService 
+5. ScenesService
+6. SelectionService
 7. SourcesService
 8. StreamingService
 9. TransitionsService
@@ -188,9 +188,9 @@ Services can be used:
   * to make some limited direct changes, such as setting an active scene by
     scene id.
   * fetch SlobsClass instances (see below) that can be manipulated more directly.
-  
-#### Classes  
-  
+
+#### Classes
+
 In the original API they describe "Classes". These are represented by subclasses
 of `SlobsClass` in the Python API.
 
@@ -205,7 +205,7 @@ SlobsClass subclasses include:
 7. Source
 
 Instances of SlobsClass should only be constructed through Services methods and methods
-on other instances. 
+on other instances.
 
 Instances may have properties (such as names) that can be accessed. These properties
 are a **snapshot**: they hold what Streamlabs Desktop sent when the instance was fetched,
@@ -222,7 +222,7 @@ and `set_scale`, updated some properties themselves, and `Scene.get_nodes()` upd
 `Scene.nodes`. Others did not, and `set_scale` stored a wrong position. Code that
 relied on those updates must now call `reload()`.)
 
-Objects can be used to fetch other Objects or `namedtuple`s describing other records 
+Objects can be used to fetch other Objects or `namedtuple`s describing other records
 in the API.
 
 #### Subscriptions
@@ -244,15 +244,15 @@ Then call the event's `subscribe()` method, passing the callback function. e.g.
 Each time the event happens, the callback will be called. The `key` parameter
 will indicate which sort of event has triggered the callback (which is useful if you
 want to reuse a call-back function for several event types). The `message` parameter
-is a dictionary containing details of the event. (The StreamLabs Desktop API is unclear about what 
-fields will be present, so this may require some experimentation to find out what 
+is a dictionary containing details of the event. (The StreamLabs Desktop API is unclear about what
+fields will be present, so this may require some experimentation to find out what
 data is available.)
 
 The result of subscribe is a `Subscription` object that supports `unsubscribe()`.
 (It can also be used as an asynchronous context manager to ensure unsubscriptions
 are not forgotten.)
 
-The subscribe method also accepts a `subscription_prefs` parameter which is an 
+The subscribe method also accepts a `subscription_prefs` parameter which is an
 instance of `SubscriptionPreferences`. It indicates whether the callback should
 *also* be called when the subscription is ended due to a call to unsubscribe or
 by the connection being closed. On unsubscribe, the `message` parameter will be
@@ -286,18 +286,18 @@ special value `CLOSED`.
   * streaming_status_change
 * TransitionsService
   * studio_mode_changed
-  
+
 ## Examples:
 
 The examples folder contains many small programs to demonstrate how to use the
-API. These are not included with the package, but can be found on the GitHub 
-site. Install PySLOBS, copy the raw example files to your machine, start your 
-copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).  
+API. These are not included with the package, but can be found on the GitHub
+site. Install PySLOBS, copy the raw example files to your machine, start your
+copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
 
 ## Special cases:
 
 * PySLOBS is mainly built to the published API documentation. That documentation
-  is out-of-date. 
+  is out-of-date.
   * Some features that [can be seen in API source code](https://github.com/streamlabs/desktop/tree/master/app/services/api/external-api)
   are NOT yet implemented in PySLOBS. (Contact me if you would like to see them
   added.)
@@ -312,23 +312,22 @@ copy of Streamlabs Desktop, and run the examples (once PySLOBS is installed).
     * NotificationsService supports undocumented `notificationPushed` and
       `notificationRead` events (`notification_pushed` and
       `notification_read` in Python).
-    * Notifications subtype may have undocumented `NEWS` or `CPU` values.  
+    * Notifications subtype may have undocumented `NEWS` or `CPU` values.
     * `Sources` have an additional boolean field `configurable`.
-* `Sources` have a method `refresh`. It raises an Internal Server Error;
-this was reported to Streamlabs with no response.
-* `SceneCollectionsService` methods sometimes raise Internal Server Errors if called 
-  too rapidly.
-* `TransitionsService` methods sometimes raise Internal Server Errors if called 
-  too rapidly.
-* `SceneItem` has two methods, `placeAfter` and `placeBefore` that take 
+* `Sources` have a method `refresh`. It works only on browser sources; on any
+  other source it raises an Internal Server Error.
+* `get_scenes()` and `fetch_scene_collections_schema()` are rate-limited by Streamlabs Desktop,
+  to about 2 calls per second.
+* `SceneItem` has two methods, `placeAfter` and `placeBefore` that take
   `nodeId`s. (Compare that to `Selection`'s equivalent methods that take
   `sceneNodeId`s.) It isn't clear whether to pass:
      * `id`s - which sometimes work and sometimes raises an Internal Server
        Error (Index not found in Scene). The cause of this remains unknown.
      * `sceneItemId`s - which appear to be identical to `id`s, or
      * `nodeId`s - which are often, unexpectedly, None
-* When a source is added, the `source_updated` callback may also be triggered
-  an arbitrary number of times.
+* `source_updated` fires whenever a source's settings,
+  name or mute state change, and whenever OBS reports a new size or
+  audio/video flags. Adding a new source may trigger several events as it loads.
 * If the connection closes or is lost (e.g. a network error) while a command
   waits for its reply, the command raises `ConnectionClosedError` (a subclass
   of `ProtocolError`) at once. Commands sent after that raise it too. Nothing
@@ -367,9 +366,7 @@ this was reported to Streamlabs with no response.
   Streamlabs Desktop is slow (e.g. with hundreds of scenes; raise
   `TIMEOUT` on the connection), if a result is lost during a scene
   collection switch, or if the network fails without the connection
-  noticing. The request may or may not have been carried out. Catch
-  `asyncio.TimeoutError` rather than `TimeoutError`: on Python 3.10
-  they are different classes.
+  noticing. The request may or may not have been carried out.
 * While Streamlabs Desktop is busy, it refuses every request. It is busy:
   * while someone drags or resizes an item in its editor with the mouse,
     from the start of the drag until the mouse button is released (the
